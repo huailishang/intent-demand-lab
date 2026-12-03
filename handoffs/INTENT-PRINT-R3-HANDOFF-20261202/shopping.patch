@@ -1,0 +1,200 @@
+--- a/handoffs/PRINTER-RESEARCH-ENTRY-PROTOTYPE-20261128/prototype.py
++++ b/handoffs/PRINTER-RESEARCH-ENTRY-PROTOTYPE-20261128/prototype.py
+@@ -6,6 +6,7 @@
+ from pathlib import Path
+ import subprocess
+ import sys
++from uuid import uuid4
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+ UPSTREAM = ROOT.parent / 'intent-demand-lab'
+@@ -47,59 +48,114 @@
+ class Entry:
+     """Single active research session, with routing metadata, not a second field store.
+ 
+-    Inputs are synthetic upstream envelopes only, not authenticated production handoffs.
++    Local trusted SelectionSession is injected by a trusted caller. Not production authentication.
+     Topic selection and draft receipt cannot modify the shopping state.
+     """
+-    def __init__(self):
+-        self.state = new_dialogue(); self.mode = 'inactive'; self.draft = None
+-        self.focus = None; self.binding = None; self.seen = {}; self.notice = '尚未开始购物研究。'
++    def __init__(self, authority=None):
++        # Authority is pinned by trusted local composition, never taken from messages.
++        self._authority = authority
++        self.seen = {}
++        self._invalidate('尚未开始购物研究。')
+ 
+     def _invalidate(self, message):
+         self.state = new_dialogue(); self.focus = None; self.draft = None; self.binding = None
+         self.mode = 'inactive'; self.notice = message
++        self.research_id = None
++        self._result = None
++
++    def bind_session(self, authority):
++        """Explicit trusted local task-switch action, not a message-level API."""
++        if authority is self._authority:
++            return
++        if self._authority is not None:
++            self._authority.withdraw()
++        self._authority = authority
++        self.seen = {}
++        self._invalidate('本人切换任务，旧研究已失效。')
++
++    def _current(self):
++        return self._authority.current_event() if self._authority is not None else None
++
++    def _sync(self):
++        if self.mode == 'handoff':
++            current = self._current()
++            if current is None or current.get('digest') != self.binding['digest']:
++                self._invalidate('上游选择已变化，旧研究及结果失效。')
+ 
+     def receive(self, envelope):
+-        # Reject unbound, malformed or conflicting versions before changing state.
+-        c = envelope['comparison']; ctx = c['context']; dec = envelope['decision']; route = dec['route']
+-        task, rev = ctx['task_id'], ctx['revision']
+-        if not isinstance(task, str) or not task or type(rev) is not int or rev < 1:
+-            raise ValueError('无有效任务版本')
+-        if route not in ('shopping_research', 'self_service', 'verify_conditions', 'deferred'):
++        # Actual consumer checks live authority; public IDs and hashes alone confer no permission.
++        current = self._current()
++        if not isinstance(envelope, dict) or current is None or envelope != current:
++            raise ValueError('缺少当前可信选择，或事件已失效/被篡改')
++        required = {'task_id','revision','generation','comparison_id','selection_id','scope','route','draft','digest'}
++        if set(envelope) != required or fingerprint({k:v for k,v in envelope.items() if k!='digest'}) != envelope['digest']:
++            raise ValueError('无效授权载荷')
++        task, rev, gen = envelope['task_id'], envelope['revision'], envelope['generation']
++        if task != self._authority.context.task_id or type(rev) is not int or rev != self._authority.context.revision or type(gen) is not int or gen < 1:
++            raise ValueError('任务、事实版本或选择代际无效')
++        route, draft = envelope['route'], envelope['draft']
++        if route not in ('shopping_research','self_service','verify_conditions','deferred'):
+             raise ValueError('未知路线')
+-        draft = dec.get('shopping_handoff')
+         if route == 'shopping_research':
+-            direction = next((d for d in c['directions'] if d['key']=='device'), None)
+-            if not isinstance(draft, dict) or not direction or direction['status']!='available':
+-                raise ValueError('无有效设备研究选择')
+-            required = {'task_id':task,'revision':rev,'selected_need':c['need']['key'],'outcome':c['need']['outcome'],'selected_direction':'device','category':None,'scope':'read_only_product_research'}
+-            if any(draft.get(k)!=v for k,v in required.items()) or not isinstance(draft.get('confirmed_context'),dict) or not isinstance(draft.get('pending'),list):
+-                raise ValueError('草案与选择或版本不一致')
+-            if any(k not in ctx or ctx[k]!=v for k,v in draft['confirmed_context'].items()):
+-                raise ValueError('草案情境与上游记录冲突')
+-        elif draft is not None:
+-            raise ValueError('非购物路线不能携带购物草案')
+-        digest = fingerprint({'comparison':c,'decision':dec}); previous = self.seen.get(task)
+-        if previous:
+-            oldrev, olddigest = previous
+-            if rev < oldrev: raise ValueError('旧版本不能恢复旧购物结果')
+-            if rev == oldrev:
+-                if digest != olddigest: raise ValueError('同版本内容冲突，需上游新修订')
+-                return 'duplicate'  # no mutation; no resurrection after withdrawal/direct entry
+-        self._invalidate('采用新版本；旧研究不再作为当前依据。' if previous or self.mode!='inactive' else '已接收上游只读草案。')
+-        self.seen[task]=(rev,digest)
++            expected = {k:envelope[k] for k in ('task_id','revision','generation','comparison_id','selection_id','scope')}
++            expected.update(category=None, selected_direction='device', need_confirmation='confirmed',
++                            confirmation_source='explicit_user_selection')
++            if (envelope['scope'] != 'read_only_product_research' or not envelope['selection_id'] or
++                not envelope['comparison_id'] or not isinstance(draft,dict) or
++                any(draft.get(k)!=v for k,v in expected.items())):
++                raise ValueError('选择或范围无效')
++        elif draft is not None or envelope['scope'] != 'none':
++            raise ValueError('非购物路线不可携带购物授权')
++        prev = self.seen.get(task)
++        if prev:
++            if gen < prev[0] or (gen == prev[0] and envelope['digest'] != prev[1]):
++                raise ValueError('旧选择或同代冲突')
++            if gen == prev[0]:
++                return 'duplicate'
++        self._invalidate('采用当前授权；旧研究不再有效。')
++        self.seen[task] = (gen,envelope['digest'])
+         if route == 'shopping_research':
+-            self.draft=deepcopy(draft); self.binding=(task,rev,digest); self.mode='handoff'
++            self.draft = deepcopy(draft)
++            self.binding = {k:envelope[k] for k in ('task_id','revision','generation','comparison_id','selection_id','scope','digest')}
++            self.research_id = uuid4().hex
++            self.mode = 'handoff'
+         else:
+-            self.notice += ' 非购物路线：'+route+'；'+dec['next_step']
++            self.notice += ' 非购物路线：' + route
+         return route
+ 
++    def receive_result(self, result):
++        """Synthetic research result ingress; no real evidence or purchase authority."""
++        self._sync()
++        if self.mode != 'handoff' or not isinstance(result,dict):
++            raise ValueError('无当前研究授权')
++        if set(result) != {'binding','research_id','result_id','synthetic_research'}:
++            raise ValueError('结果字段超范围')
++        if (not isinstance(result['binding'],dict) or fingerprint(result['binding']) != fingerprint(self.binding) or result['research_id'] != self.research_id or
++            not isinstance(result['result_id'],str) or not result['result_id'] or
++            not isinstance(result['synthetic_research'],str) or not result['synthetic_research']):
++            raise ValueError('结果不绑定当前研究')
++        if self._result is not None:
++            if self._result == result:
++                return 'duplicate'
++            raise ValueError('当前结果槽已占用，拒绝冲突')
++        self._result = deepcopy(result)
++        return 'accepted'
++
+     def direct(self):
+-        self._invalidate('直接购物研究；不要求上游草案。'); self.mode='direct'
++        # Switching to direct research is an explicit local action, revokes upstream grant.
++        if self._authority is not None:
++            self._authority.withdraw()
++            current = self._current()
++            self.seen[current['task_id']] = (current['generation'], current['digest'])
++        self._invalidate('直接购物研究；不要求上游草案。'); self.mode = 'direct'
+ 
+     def withdraw(self):
+-        self._invalidate('已撤回购物研究；旧结果不再有效，重复草案不会恢复。')
++        if self._authority is not None:
++            self._authority.withdraw()
++        self._invalidate('已撤回购物研究；旧结果不再有效。')
+ 
+     def select_topic(self, field):
++        self._sync()
+         if self.mode=='inactive' or confirmed_values(self.state).get('category')!='printer' or 'usage' not in confirmed_values(self.state):
+             raise ValueError('先由本人确认打印机品类和用途')
+         if field is not None and field not in TOPICS:
+@@ -107,12 +163,13 @@
+         self.focus=field
+ 
+     def view(self):
++        self._sync()
+         if self.mode=='inactive':
+-            return {'active':False,'notice':self.notice,'confirmed':{},'question':'','field':'','facts':[],'usage_research':None,'safe':dict.fromkeys(SAFE,False)}
++            return {'active':False,'research_id':None,'research_result':None,'notice':self.notice,'confirmed':{},'question':'','field':'','facts':[],'usage_research':None,'safe':dict.fromkeys(SAFE,False)}
+         v=render_chat(deepcopy(self.state)); report=json.loads(v['report_json']); c=json.loads(v.get('cognition_context_json','{}'))
+         if not all(report[k] is False for k in SAFE): raise ValueError('unexpected authority')
+         field=self.focus or v['prompt_field']; question=QUESTION[field] if self.focus else v['prompt']
+-        return {'active':True,'notice':self.notice,'binding':self.binding,'draft':deepcopy(self.draft),'confirmed':confirmed_values(self.state),'deferred':report['deferred_fields'],'withdrawn':report['withdrawn_fields'],'field':field,'question':question,'base_field':v['prompt_field'],'base_question':v['prompt'],'choices':REFS.get(field,[]),'facts':c.get('candidate_facts',[]),'usage_research':c.get('usage_research'),'public_decision':report['public_decision'] or (report.get('cognition_comparison') or {}).get('public'),'result':v['result_text'],'safe':{k:report[k] for k in SAFE}}
++        return {'active':True,'notice':self.notice,'binding':deepcopy(self.binding),'research_id':self.research_id,'research_result':deepcopy(self._result),'draft':deepcopy(self.draft),'confirmed':confirmed_values(self.state),'deferred':report['deferred_fields'],'withdrawn':report['withdrawn_fields'],'field':field,'question':question,'base_field':v['prompt_field'],'base_question':v['prompt'],'choices':REFS.get(field,[]),'facts':c.get('candidate_facts',[]),'usage_research':c.get('usage_research'),'public_decision':report['public_decision'] or (report.get('cognition_comparison') or {}).get('public'),'result':v['result_text'],'safe':{k:report[k] for k in SAFE}}
+ 
+     def answer(self, text):
+         v=self.view(); field=v['field']
+@@ -124,6 +181,7 @@
+         return self.view()
+ 
+     def change_category(self, text):
++        self._sync()
+         if self.mode=='inactive': raise ValueError('没有现行研究')
+         self.state=submit_message(deepcopy(self.state),'category',text);self.focus=None
+         self.notice='本人明确更换研究品类；旧比较不作为当前依据。'
+@@ -131,6 +189,7 @@
+ 
+     def use_draft_goal(self):
+         # UI button copies text into an input box, not into confirmed fields.
++        self._sync()
+         if self.draft is None or self.view()['field']!='usage': raise ValueError('仅在本人确认用途时可填入草稿')
+         return self.draft['outcome']
+ 
+@@ -147,7 +206,7 @@
+     def act(fn):
+         try: fn(); refresh()
+         except Exception as exc: messagebox.showwarning('未执行',str(exc))
+-    load_button=ttk.Button(bar,text='载入上游合成样例',command=lambda:act(lambda:(entry.receive(load_upstream(mode.get())),answer.set(''))));load_button.pack(side='left',padx=5)
++    load_button=ttk.Button(bar,text='旧合成预览（不可授权）',command=lambda:act(lambda:(entry.receive(load_upstream(mode.get())),answer.set(''))));load_button.pack(side='left',padx=5)
+     ttk.Button(bar,text='直接购物研究',command=lambda:act(lambda:(entry.direct(),answer.set('')))).pack(side='left',padx=5)
+     ttk.Button(bar,text='撤回研究',command=lambda:act(lambda:(entry.withdraw(),answer.set('')))).pack(side='left',padx=5)
+     summary=tk.Text(frame,height=8,wrap='word',font=('Microsoft YaHei UI',10));summary.pack(fill='x',pady=8)

@@ -1,0 +1,362 @@
+diff --git a/intent_demand/context.py b/intent_demand/context.py
+index 41c3385..b6e772e 100644
+--- a/intent_demand/context.py
++++ b/intent_demand/context.py
+@@ -1,7 +1,5 @@
+-"""Keep reported context scoped to one task and revision."""
+-
+-from dataclasses import dataclass
+-
++"""Keep user-confirmed facts scoped to one task and revision."""
++from dataclasses import dataclass, fields
+ 
+ @dataclass(frozen=True)
+ class TaskContext:
+@@ -14,11 +12,17 @@ class TaskContext:
+     phone_capture_accepted: bool | None = None
+     papers_must_stay_home: bool | None = None
+     household_scanning_recurs: bool | None = None
++    delivery_required: bool | None = None
++    existing_scanner_available: bool | None = None
++    existing_scanner_accepted: bool | None = None
++    store_service_confirmed: bool | None = None
++    budget: str | None = None
++
++    def confirmed_facts(self) -> dict:
++        """Structured user assertions only; raw statement is not parsed."""
++        return {f.name: getattr(self, f.name) for f in fields(self)
++                if f.name not in {"task_id", "revision", "statement"}
++                and getattr(self, f.name) is not None}
+ 
+-    def confirmed_facts(self) -> dict[str, str | bool]:
+-        """Return only facts supplied in this session, including explicit false."""
+-        return {
+-            field: value
+-            for field, value in vars(self).items()
+-            if field not in {"task_id", "revision", "statement"} and value is not None
+-        }
++    def fact_sources(self) -> dict[str, str]:
++        return {key: "user_structured_confirmation" for key in self.confirmed_facts()}
+diff --git a/intent_demand/directions.py b/intent_demand/directions.py
+index d7443fb..904c7ea 100644
+--- a/intent_demand/directions.py
++++ b/intent_demand/directions.py
+@@ -1,13 +1,10 @@
+ """Build solution directions and check their prerequisites."""
+-
+ from dataclasses import dataclass
+ from typing import Literal
+-
+ from .context import TaskContext
+ 
+ Status = Literal["available", "conditional", "conflict"]
+ 
+-
+ @dataclass(frozen=True)
+ class Direction:
+     key: str
+@@ -16,33 +13,43 @@ class Direction:
+     status: Status = "available"
+     reason: str = ""
+     strengths: tuple[str, ...] = ()
++    action_kind: str = "physical"
+ 
++def _tool(key, title, available, accepted, label):
++    if available is False or accepted is False:
++        return Direction(key, title, "保留其他方向。", "conflict",
++                         f"手边没有{label}或接收方拒绝{label}采集。")
++    if available is None or accepted is None:
++        pending = []
++        if available is None:
++            pending.append(f"本人是否有可用{label}")
++        if accepted is None:
++            pending.append(f"接收方是否接受{label}采集及文件格式")
++        question = "先确认" + "、".join(pending) + "。"
++        return Direction(key, title, question, "conditional", question)
++    return Direction(key, title, "先做一页，核对清晰度与文件格式。",
++                     reason=f"本人确认有{label}，且接收方接受采集。",
++                     strengths=("avoid_device_purchase", "try_this_batch"))
+ 
+ def propose_directions(context: TaskContext) -> tuple[Direction, ...]:
+-    phone_checks = (context.phone_available, context.phone_capture_accepted)
+-    phone_status: Status = "available"
+-    phone_reason = "本人确认有手机，且接收方接受手机采集。"
+-    if False in phone_checks:
+-        phone_status, phone_reason = "conflict", "手边没有手机或接收方拒绝手机采集。"
+-    elif None in phone_checks:
+-        phone_status, phone_reason = "conditional", "需确认设备可用、接收方接受手机采集。"
+-    phone = Direction(
+-        "phone", "用手边手机试扫", "先做一页，核对清晰度与文件格式。",
+-        phone_status, phone_reason, ("avoid_device_purchase", "try_this_batch"),
+-    )
++    phone = _tool("phone", "用手边手机试扫", context.phone_available,
++                  context.phone_capture_accepted, "手机")
++    scanner = _tool("existing_scanner", "使用已有扫描设备",
++                    context.existing_scanner_available, context.existing_scanner_accepted, "扫描设备")
+     if context.papers_must_stay_home is True:
+-        store = Direction(
+-            "store", "查询门店扫描", "保留其他可在家执行的方向。",
+-            "conflict", "纸件不能带出家门。",
+-        )
++        store = Direction("store", "查询门店扫描", "保留其他可在家执行的方向。",
++                          "conflict", "纸件不能带出家门。")
++    elif context.store_service_confirmed is False:
++        store = Direction("store", "查询门店扫描", "保留其他方向。",
++                          "conflict", "本人确认该门店条件不满足。")
++    elif context.papers_must_stay_home is False and context.store_service_confirmed is True:
++        store = Direction("store", "使用已核实门店服务", "按已确认条件核对本次交付。",
++                          reason="本人确认可外带且服务条件满足。",
++                          strengths=("avoid_device_purchase",))
+     else:
+-        store = Direction(
+-            "store", "查询门店扫描", "核对纸件能否带出、营业时间和服务价格。",
+-            "conditional", "门店能否按时交付、价格及地点待核。",
+-        )
+-    device = Direction(
+-        "device", "研究在家使用的设备", "核对批量处理能力、实际耗时与预算。",
+-        reason="设备研究可以开始，实际省时、适用品类及机型待核。",
+-        strengths=("research_home_workflow",),
+-    )
+-    return phone, store, device
++        store = Direction("store", "查询门店扫描", "核对纸件能否带出、交付时间和服务价格。",
++                          "conditional", "外带许可或门店服务条件待核。")
++    device = Direction("device", "研究在家使用的设备", "核对批量处理能力、实际耗时与预算。",
++                       reason="仅研究可开始；实物可行性、品类、成本及实际省时仍待核。",
++                       strengths=("research_home_workflow",), action_kind="research")
++    return phone, store, scanner, device
+diff --git a/intent_demand/handoff.py b/intent_demand/handoff.py
+index ec1b322..77357a4 100644
+--- a/intent_demand/handoff.py
++++ b/intent_demand/handoff.py
+@@ -1,11 +1,10 @@
+-"""Bind an explicit choice to its comparison before routing."""
+-
++"""Local explicit selection state; no consumer receipt or transaction authority."""
++from copy import deepcopy
+ from dataclasses import dataclass
+ from typing import Literal
+-
++from uuid import uuid4
+ from .context import TaskContext
+-from .priority import Comparison
+-
++from .priority import Comparison, compare
+ 
+ @dataclass(frozen=True)
+ class Decision:
+@@ -13,10 +12,16 @@ class Decision:
+     next_step: str
+     shopping_handoff: dict | None = None
+ 
++# Only constraints relevant to the downstream research request.
++RESEARCH_FIELDS = ("batch", "deadline", "papers_must_stay_home",
++                   "household_scanning_recurs", "delivery_required", "budget")
+ 
+ def choose(current: TaskContext, comparison: Comparison, selected: str | None) -> Decision:
++    """Stateless legacy preview; a draft here is NOT an active confirmed handoff."""
+     if current != comparison.context:
+         raise ValueError("本次条件已经改变，请看更新后的比较再选择。")
++    if comparison != compare(current, comparison.need.key, comparison.priority):
++        raise ValueError("比较内容与当前事实不符。")
+     if selected is None:
+         return Decision("deferred", "保留这些方向和待核项，等本人决定。")
+     direction = next((item for item in comparison.directions if item.key == selected), None)
+@@ -26,16 +31,90 @@ def choose(current: TaskContext, comparison: Comparison, selected: str | None) -
+         raise ValueError(direction.reason)
+     if direction.status == "conditional":
+         return Decision("verify_conditions", direction.next_step)
+-    if direction.key != "device":
++    if direction.action_kind != "research":
+         return Decision("self_service", direction.next_step)
++    facts = {k: v for k, v in current.confirmed_facts().items() if k in RESEARCH_FIELDS}
+     return Decision("shopping_research", direction.next_step, {
+         "task_id": current.task_id,
+         "revision": current.revision,
+         "selected_need": comparison.need.key,
+         "outcome": comparison.need.outcome,
+         "selected_direction": direction.key,
+-        "confirmed_context": current.confirmed_facts(),
++        "confirmed_context": facts,
++        "fact_sources": {k: "user_structured_confirmation" for k in facts},
+         "category": None,
+-        "pending": ["本人选择商品品类", "批量处理与耗时", "可接受预算"],
++        "unknowns": {**{k: None for k in RESEARCH_FIELDS if k not in facts}, "category": None},
++        "pending": ["本人选择商品品类", "批量处理与耗时"] + (["可接受预算"] if current.budget is None else []),
++        "need_confirmation": comparison.need.confirmation,
+         "scope": "read_only_product_research",
++        "confirmation_source": None,
++        "selection_id": None,
++        "comparison_id": None,
+     })
++
++class SelectionSession:
++    """In-memory synthetic/local user-event boundary, not authentication or persistence.
++
++    Call compare/revise/withdraw for new user events; select only from the current
++    comparison. Integration must bind select to an actual explicit user event.
++    """
++    def __init__(self, context: TaskContext):
++        if not context.task_id or context.revision < 1:
++            raise ValueError("任务或版本无效。")
++        self._context = context
++        self._comparison = None
++        self._comparison_id = None
++        self._selected = None
++        self._decision = None
++
++    @property
++    def context(self):
++        return self._context
++
++    @property
++    def active_draft(self):
++        return deepcopy(self._decision.shopping_handoff) if self._decision else None
++
++    def _invalidate(self):
++        self._comparison = None
++        self._comparison_id = None
++        self._decision = None
++        self._selected = None
++
++    def compare(self, need_key: str, priority: str | None = None) -> Comparison:
++        comparison = compare(self._context, need_key, priority)
++        self._invalidate()
++        self._comparison = comparison
++        self._comparison_id = uuid4().hex
++        return comparison
++
++    def revise(self, context: TaskContext):
++        if context.task_id != self._context.task_id or context.revision <= self._context.revision:
++            raise ValueError("只接受当前任务的新事实版本。")
++        self._invalidate()
++        self._context = context
++
++    def withdraw(self) -> Decision:
++        self._invalidate()
++        return Decision("deferred", "已撤回，等待本人重新选择。")
++
++    def select(self, comparison: Comparison, selected: str | None) -> Decision:
++        if comparison is not self._comparison or self._comparison_id is None:
++            raise ValueError("比较已失效，必须重新确认。")
++        if self._decision is not None:
++            if selected == self._selected:
++                return deepcopy(self._decision)
++            raise ValueError("本次比较已经选择；改选须创建新比较。")
++        decision = choose(self._context, comparison, selected)
++        if decision.shopping_handoff is not None:
++            decision.shopping_handoff.update(confirmation_source="explicit_user_selection",
++                                             selection_id=uuid4().hex,
++                                             comparison_id=self._comparison_id)
++        self._selected = selected
++        self._decision = decision
++        return deepcopy(decision)
++
++    def accepts(self, draft: dict) -> bool:
++        """Only check live local authorization binding; never a consumer receipt."""
++        current = self.active_draft
++        return current is not None and current == draft
+diff --git a/intent_demand/needs.py b/intent_demand/needs.py
+index 5c4a9f3..9a2922a 100644
+--- a/intent_demand/needs.py
++++ b/intent_demand/needs.py
+@@ -1,20 +1,26 @@
+-"""Generate distinct demand hypotheses for the household scanning sample."""
+-
++"""Generate candidate outcomes, keeping unknown needs conditional."""
+ from dataclasses import dataclass
+-
++from typing import Literal
+ from .context import TaskContext
+ 
+-
+ @dataclass(frozen=True)
+ class Need:
+     key: str
+     outcome: str
+     success_check: str
+-
++    confirmation: Literal["confirmed", "conditional"] = "conditional"
++    clarification: str = ""
+ 
+ def propose_needs(context: TaskContext) -> tuple[Need, ...]:
+-    delivery = Need("delivery", "这次交出合格的电子文件", "按接收方的格式要求验一份文件")
+-    if context.household_scanning_recurs is False:
+-        return (delivery,)
+-    recurring = Need("recurring", "在家持续处理纸质材料", "用一批材料核对质量和实际用时")
+-    return delivery, recurring
++    needs = []
++    if context.delivery_required is not False:
++        needs.append(Need("delivery", "这次交出合格的电子文件",
++                          "按接收方的格式要求验一份文件",
++                          "confirmed" if context.delivery_required is True else "conditional",
++                          "" if context.delivery_required is True else "是否有本次交付任务？"))
++    if context.household_scanning_recurs is not False:
++        needs.append(Need("recurring", "在家持续处理纸质材料",
++                          "用一批材料核对质量和实际用时",
++                          "confirmed" if context.household_scanning_recurs is True else "conditional",
++                          "" if context.household_scanning_recurs is True else "是否反复发生扫描任务？"))
++    return tuple(needs)
+diff --git a/intent_demand/priority.py b/intent_demand/priority.py
+index ed5bead..6c3365a 100644
+--- a/intent_demand/priority.py
++++ b/intent_demand/priority.py
+@@ -1,17 +1,24 @@
+-"""Compare directions using an explicitly selected need and priority."""
+-
++"""Rank needs and directions separately by explicit user preference."""
+ from dataclasses import dataclass
+-
+ from .context import TaskContext
+ from .directions import Direction, propose_directions
+ from .needs import Need, propose_needs
+ 
+ PRIORITIES = {
+-    "avoid_device_purchase": "先用现有工具",
++    "avoid_device_purchase": "先用现有工具或服务",
+     "try_this_batch": "先试着处理本批",
+     "research_home_workflow": "优先研究长期在家处理做法",
++    "budget": "优先控制预算",
+ }
+ 
++def rank_needs(context: TaskContext, preferred: str | None = None) -> tuple[str, ...]:
++    """Return first-tier needs only; no user preference means no forced ranking."""
++    keys = tuple(n.key for n in propose_needs(context))
++    if preferred is None:
++        return keys
++    if preferred not in keys:
++        raise ValueError("本人优先需求不在当前候选中。")
++    return (preferred,)
+ 
+ @dataclass(frozen=True)
+ class Comparison:
+@@ -21,7 +28,7 @@ class Comparison:
+     first: tuple[str, ...]
+     directions: tuple[Direction, ...]
+     explanation: str
+-
++    clarifications: tuple[str, ...] = ()
+ 
+ def compare(context: TaskContext, need_key: str, priority: str | None = None) -> Comparison:
+     need = next((item for item in propose_needs(context) if item.key == need_key), None)
+@@ -31,14 +38,15 @@ def compare(context: TaskContext, need_key: str, priority: str | None = None) ->
+         raise ValueError("未知的比较标准。")
+     directions = propose_directions(context)
+     available = tuple(item for item in directions if item.status == "available")
++    questions = tuple(d.next_step for d in directions if d.status == "conditional")
++    if context.phone_available is True and context.phone_capture_accepted is None and need_key == "delivery":
++        questions = ("先确认接收方是否接受手机采集及文件格式。",) + tuple(q for q in questions if "手机采集" not in q)
+     if priority is None:
+-        return Comparison(
+-            context, need, priority, tuple(item.key for item in available),
+-            directions, "尚无本人优先标准，可用方向保留并列。",
+-        )
++        return Comparison(context, need, priority, tuple(item.key for item in available),
++                          directions, "尚无本人优先标准，可用方向保留并列。", questions)
+     first = tuple(item.key for item in available if priority in item.strengths)
+     explanation = (
+         f"按本人选择的「{PRIORITIES[priority]}」安排下一步。"
+-        if first else "当前没有已知符合该优先标准的方向，先核可行条件。"
++        if first else "缺少符合本人优先标准的已确认依据；先核条件，不编造成本或推荐。"
+     )
+-    return Comparison(context, need, priority, first, directions, explanation)
++    return Comparison(context, need, priority, first, directions, explanation, questions)

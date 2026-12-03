@@ -1,0 +1,40 @@
+Traceback (most recent call last):
+  File "D:\SoftWare\Anaconda\install\Lib\shutil.py", line 650, in _rmtree_unsafe
+    os.rmdir(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'C:\\Users\\HUAILI~1\\AppData\\Local\\Temp\\intent-shopping-probe-ko2ckcwx'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\SoftWare\Anaconda\install\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\HUAILI~1\\AppData\\Local\\Temp\\intent-shopping-probe-ko2ckcwx'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\SoftWare\VScode\install\Project\intent-demand-lab\handoffs\INTENT-PRINT-R2-20261202\shopping_probe.py", line 62, in <module>
+    with tempfile.TemporaryDirectory(prefix="intent-shopping-probe-") as work:
+  File "D:\SoftWare\Anaconda\install\Lib\tempfile.py", line 946, in __exit__
+    self.cleanup()
+  File "D:\SoftWare\Anaconda\install\Lib\tempfile.py", line 950, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+  File "D:\SoftWare\Anaconda\install\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "D:\SoftWare\Anaconda\install\Lib\shutil.py", line 820, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SoftWare\Anaconda\install\Lib\shutil.py", line 652, in _rmtree_unsafe
+    onexc(os.rmdir, path, err)
+  File "D:\SoftWare\Anaconda\install\Lib\tempfile.py", line 920, in onexc
+    cls._rmtree(path, ignore_errors=ignore_errors,
+  File "D:\SoftWare\Anaconda\install\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "D:\SoftWare\Anaconda\install\Lib\shutil.py", line 820, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SoftWare\Anaconda\install\Lib\shutil.py", line 652, in _rmtree_unsafe
+    onexc(os.rmdir, path, err)
+  File "D:\SoftWare\Anaconda\install\Lib\shutil.py", line 650, in _rmtree_unsafe
+    os.rmdir(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'C:\\Users\\HUAILI~1\\AppData\\Local\\Temp\\intent-shopping-probe-ko2ckcwx'

@@ -1,0 +1,39 @@
+--- a/intent_demand/priority.py
++++ b/intent_demand/priority.py
+@@ -1,5 +1,5 @@
+ """Rank needs and directions separately by explicit user preference."""
+-from dataclasses import dataclass
++from dataclasses import dataclass, replace
+ from .context import TaskContext
+ from .directions import Direction, propose_directions
+ from .needs import Need, propose_needs
+@@ -50,3 +50,29 @@
+         if first else "缺少符合本人优先标准的已确认依据；先核条件，不编造成本或推荐。"
+     )
+     return Comparison(context, need, priority, first, directions, explanation, questions)
++
++def decision_compare(context: TaskContext, need_key: str, priority: str | None = None) -> Comparison:
++    """Current decision entry; legacy compare is a compatibility preview."""
++    base = compare(context, need_key, priority)
++    physical = tuple(d for d in base.directions if d.action_kind == "physical"
++                     and d.status != "conflict")
++    # Explicit long-term research preference is a research decision, not a physical fix.
++    if priority == "research_home_workflow":
++        first = ("device",) if need_key == "recurring" else ()
++        explanation = ("按本人明确的长期研究优先项；研究不等于完成交付。"
++                       if first else "设备研究不能直接完成本次交付；可由本人另外选择研究。")
++    else:
++        first = tuple(k for k in base.first if k != "device")
++        explanation = ("先比较可直接完成任务的方向；研究设备另列，不自动推荐购买。"
++                       if priority is None else base.explanation)
++    pending = [d for d in physical if d.status == "conditional"]
++    if priority == "research_home_workflow" and need_key == "recurring":
++        questions = ()
++    elif pending and (not first or priority == "budget"):
++        # One actionable next question; all pending conditions remain in directions.
++        questions = (base.clarifications[0],) if base.clarifications else ()
++    else:
++        questions = ()
++    if base.need.confirmation == "conditional":
++        questions = (base.need.clarification,) + questions
++    return replace(base, first=first, explanation=explanation, clarifications=questions)

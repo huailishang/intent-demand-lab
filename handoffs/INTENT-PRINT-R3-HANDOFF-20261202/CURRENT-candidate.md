@@ -1,0 +1,37 @@
+# 当前状态
+
+2026-11-28。负责人授权新建意图理解与需求生成子项目，作为购物链的前序子项目。当前阶段为家庭文印离线原型。
+
+- 本项目负责问题理解、需求生成、解法比较及本人选择。购物决策智能体负责接到购买研究方向后的品类认知、证据与商品比较。[模块与运行入口](README.md)
+- 首轮四条命令行样例已跑通，分别到达自助、研究购置、暂缓和改选。7 项本机测试通过，覆盖优先级改变、旧选择拒绝、缺失事实、条件冲突和购物草案。题面、本人确认与选择均为合成样本。真实对话、用户效用和购物集成待验证。[回放与测试命令](README.md#本地回放) · [前序评估和设计依据](../shopping-decision-agent/handoffs/PRINTER-INTENT-ARCHITECTURE-20261128.md)
+- 下一轮先以新文印案例检查遗漏方向、排序变化、非购买结果和改选。再让购物端验证交接草案能否进入品类确认，以及撤回、重复处理和旧结果失效。购物项目的研发进度由其当前入口记录。[购物项目](../shopping-decision-agent/CURRENT.md)
+
+## 2026-12-01 下一步
+
+先按[文印离线执行步骤](NEXT.md)验证新案例、个人取舍和改选，达标后再开展合成购物交接。整体阶段、证据和项目职责见[路线图](ROADMAP.md)。本轮复跑既有 4 条入口和 7 项测试均通过。[本轮交接](handoffs/2026-12-01_路线图与执行交接.md)
+
+## 2026-12-02 评估者冻结第二轮
+
+- 最新任务 `INTENT-PRINT-R2-20261202`，状态 FROZEN_EXECUTOR，下一角色 Executor。先读 [CONTRACT](handoffs/INTENT-PRINT-R2-20261202/CONTRACT.md) 与 [FREEZE](handoffs/INTENT-PRINT-R2-20261202/FREEZE.json)，核对合同 SHA256 后连续完成 P01-P05，不逐项交接。
+- 8 公开开发例、2 独立留出（负责人保管、不交执行者）；先测后最小修正，购物真实代码的合成消费仅隔离预验证。旧回归和留出门禁通过前不宣告阶段晋级。自由文本和真实用户价值仍待后续。
+- 本轮评估未独立跑通 Python（当前 shell 退出127）；执行者优先用 Windows 原生 Python/Conda 复跑。保留既有未提交文档；禁止提交、推送、真实 API/模型、购物仓修改。
+- 统一交付 `handoffs/INTENT-PRINT-R2-20261202/REPORT.md` 和证据，冻结候选后由评估者复核留出。
+
+## 2026-12-02 执行者候选交付
+
+- `INTENT-PRINT-R2-20261202`：执行者报告 PARTIAL / FAIL，候选待评估者独立复核，不宣告通过或晋级。Windows 原生 Miniconda 四旧回放与15项测试通过，公开8例自评78/80，未读取两留出。
+- 实际购物入口正常、重复、本地撤回通过；缺确认、跨任务及同事实改选失败，迟到结果入口缺失。跨仓修改不在本轮授权内，保留失败。
+- 交付：[REPORT](handoffs/INTENT-PRINT-R2-20261202/REPORT.md) · [CANDIDATE.sha256](handoffs/INTENT-PRINT-R2-20261202/CANDIDATE.sha256) · [evidence](handoffs/INTENT-PRINT-R2-20261202/evidence/)。下一步由评估者独立核验候选、留出和消费门禁，决定后续跨仓任务；未提交或推送。
+
+## 2026-12-02 评估者独立裁定及第三轮
+
+- R2 正式裁定 PARTIAL / FAIL，不晋级。独立候选哈希60/60、回归15/15；留出保守15/20，实际购物端强制门禁复现失败。详见 [REVIEW](handoffs/INTENT-PRINT-R2-20261202/REVIEW.md)。旧 CURRENT 原件已按原哈希归档，历史证据不变。
+- 最新任务 `INTENT-PRINT-R3-HANDOFF-20261202`，FROZEN_CONDITIONAL_EXECUTOR，下一角色 Executor；核验 [CONTRACT](handoffs/INTENT-PRINT-R3-HANDOFF-20261202/CONTRACT.md) 与 [FREEZE](handoffs/INTENT-PRINT-R3-HANDOFF-20261202/FREEZE.json) 后连续执行 P01—P05。最小决策修复、可信选择、实际购物入口消费及迟到结果失效。
+- 购物端先隔离副本修复和验证；原购物工作树仅在负责人明确授权限定路径且无冲突时合入。不触碰海纳在途包、购物 CURRENT 或 chat_bridge，不提交推送、不联网、不调用模型。原留出只供评估者复核，不宣称新独立泛化。
+- 统一交付 REPORT.md、证据及双仓候选清单。通过后进入自由文本，不再扩大合成框架。
+
+## 2026-12-02 R3 执行者候选交付
+
+- `INTENT-PRINT-R3-HANDOFF-20261202`：隔离候选技术门禁9/9、原15/15、四旧CLI及公开主入口8/8通过，公开五维自评79/80。待评估者独立复核旧留出及门禁，不宣告晋级。
+- 原购物工作树未合入（限定路径合入授权未明确，完整状态查询超时）；原入口、chat_bridge、CURRENT始末哈希一致；补丁只读检查通过。没有接触海纳任务或调用真实商品/模型/交易。
+- [REPORT](handoffs/INTENT-PRINT-R3-HANDOFF-20261202/REPORT.md) · [双仓候选总清单](handoffs/INTENT-PRINT-R3-HANDOFF-20261202/CANDIDATE.sha256) · [隔离购物补丁](handoffs/INTENT-PRINT-R3-HANDOFF-20261202/shopping.patch) · [证据](handoffs/INTENT-PRINT-R3-HANDOFF-20261202/evidence/)。下一角色 Evaluator；未提交推送。

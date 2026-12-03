@@ -1,0 +1,10 @@
+ M CURRENT.md
+ M intent_demand/context.py
+ M intent_demand/directions.py
+ M intent_demand/handoff.py
+ M intent_demand/needs.py
+ M intent_demand/priority.py
+?? NEXT.md
+?? ROADMAP.md
+?? handoffs/
+?? tests/test_r2.py

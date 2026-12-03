@@ -1,0 +1,20 @@
+test_four_sample_routes (test_flow.FlowTests.test_four_sample_routes) ... ok
+test_invalid_need_and_direction_are_rejected (test_flow.FlowTests.test_invalid_need_and_direction_are_rejected) ... ok
+test_missing_fact_and_conflict_are_distinct (test_flow.FlowTests.test_missing_fact_and_conflict_are_distinct) ... ok
+test_outdated_choice_fails (test_flow.FlowTests.test_outdated_choice_fails) ... ok
+test_priority_changes_first_direction_with_same_context (test_flow.FlowTests.test_priority_changes_first_direction_with_same_context) ... ok
+test_shopping_draft_has_no_inferred_category_or_unknown_facts (test_flow.FlowTests.test_shopping_draft_has_no_inferred_category_or_unknown_facts) ... ok
+test_store_blocked_when_papers_must_stay_home (test_flow.FlowTests.test_store_blocked_when_papers_must_stay_home) ... ok
+test_D01 (test_r2.PublicCases.test_D01) ... ok
+test_D02 (test_r2.PublicCases.test_D02) ... ok
+test_D03 (test_r2.PublicCases.test_D03) ... ok
+test_D04 (test_r2.PublicCases.test_D04) ... ok
+test_D05 (test_r2.PublicCases.test_D05) ... ok
+test_D06 (test_r2.PublicCases.test_D06) ... ok
+test_D07 (test_r2.PublicCases.test_D07) ... ok
+test_D08 (test_r2.PublicCases.test_D08) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.011s
+
+OK

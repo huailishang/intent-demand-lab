@@ -1,0 +1,14 @@
+test_G1_normal (__main__.Gates.test_G1_normal) ... ok
+test_G2_duplicate_conflict (__main__.Gates.test_G2_duplicate_conflict) ... ok
+test_G3_missing_forged_preview_tamper (__main__.Gates.test_G3_missing_forged_preview_tamper) ... ok
+test_G4_switch_scope (__main__.Gates.test_G4_switch_scope) ... ok
+test_G5_withdrawal (__main__.Gates.test_G5_withdrawal) ... ok
+test_G6_reselect_revision (__main__.Gates.test_G6_reselect_revision) ... ok
+test_G7_result_slot (__main__.Gates.test_G7_result_slot) ... ok
+test_G8_rebuild_direct (__main__.Gates.test_G8_rebuild_direct) ... ok
+test_G9_decision (__main__.Gates.test_G9_decision) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.066s
+
+OK

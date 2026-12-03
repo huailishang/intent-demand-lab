@@ -1,0 +1,17 @@
+40d9bfe516f4e66ba7f46a567a8b08ffdb72f377
+ M CURRENT.md
+?? NEXT.md
+?? ROADMAP.md
+?? handoffs/
+e3532ed828525110b05f04ec572b2e27946943111d71fac2df7a06087522fe62  intent_demand/__init__.py
+90420c3d6220b1cd8d542617aa7239c9495ba023b9fba8f284ceff820b385ad7  intent_demand/__main__.py
+1224e0e00dbccd26844299e09fec39b371008f0e11f14f804eb4cb0d9b305905  intent_demand/context.py
+5e90ac78129bd1a98fb7b88eaf9ad0d317a43b3fe91f2727ab36cff9c8bff550  intent_demand/directions.py
+730275b35405574069acbee76ce5b8b88b2340ef8fe70190af715298f01d76d9  intent_demand/handoff.py
+238d325b670b5e2af70a79de0f6e66628f71f2eb6567e9131021dbca3aaec2c7  intent_demand/needs.py
+63d307a4ee8ac5f58e888cfc2fe07eae48593c14e7423eae7ce156f2724069d3  intent_demand/priority.py
+de1bf88a0dd9b5cbf5ac7b4d2248213fc5353099c99cf7acf068012904e00177  tests/test_flow.py
+a8cb0d5dc4e68bfd348295b85fc8fc4ba8e7943597b530a391cf5f911ca5037c  handoffs/INTENT-PRINT-R2-20261202/CONTRACT.md
+e5332a6c1deb1df5ab56b6dedf037ee0046ed0608e1f39bb453e05148ebe48ec  handoffs/INTENT-PRINT-R2-20261202/FREEZE.json
+D:\SoftWare\Anaconda\install\python.exe 3.12.3 | packaged by Anaconda, Inc. | (main, May  6 2024, 19:42:21) [MSC v.1916 64 bit (AMD64)] win32
+c316b9fe95db541e272a5b208de3812b59f07f0ceccb348fa9d838a3c7621b9f  tests/test_r2.py

@@ -1,0 +1,83 @@
+test_D01 (test_r2.PublicCases.test_D01) ... ok
+test_D02 (test_r2.PublicCases.test_D02) ... ERROR
+test_D03 (test_r2.PublicCases.test_D03) ... FAIL
+test_D04 (test_r2.PublicCases.test_D04) ... ERROR
+test_D05 (test_r2.PublicCases.test_D05) ... ERROR
+test_D06 (test_r2.PublicCases.test_D06) ... ERROR
+test_D07 (test_r2.PublicCases.test_D07) ... FAIL
+test_D08 (test_r2.PublicCases.test_D08) ... ERROR
+
+======================================================================
+ERROR: test_D02 (test_r2.PublicCases.test_D02)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SoftWare\VScode\install\Project\intent-demand-lab\tests\test_r2.py", line 48, in test_D02
+    comp = compare(c, "recurring", "budget")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SoftWare\VScode\install\Project\intent-demand-lab\intent_demand\priority.py", line 31, in compare
+    raise ValueError("未知的比较标准。")
+ValueError: 未知的比较标准。
+
+======================================================================
+ERROR: test_D04 (test_r2.PublicCases.test_D04)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SoftWare\VScode\install\Project\intent-demand-lab\tests\test_r2.py", line 74, in test_D04
+    self.assertEqual(set(priority.rank_needs(c)), {"delivery","recurring"})
+                         ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'intent_demand.priority' has no attribute 'rank_needs'
+
+======================================================================
+ERROR: test_D05 (test_r2.PublicCases.test_D05)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SoftWare\VScode\install\Project\intent-demand-lab\tests\test_r2.py", line 88, in test_D05
+    s = handoff.SelectionSession(c)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'intent_demand.handoff' has no attribute 'SelectionSession'
+
+======================================================================
+ERROR: test_D06 (test_r2.PublicCases.test_D06)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SoftWare\VScode\install\Project\intent-demand-lab\tests\test_r2.py", line 108, in test_D06
+    s = handoff.SelectionSession(c)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'intent_demand.handoff' has no attribute 'SelectionSession'
+
+======================================================================
+ERROR: test_D08 (test_r2.PublicCases.test_D08)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SoftWare\VScode\install\Project\intent-demand-lab\tests\test_r2.py", line 151, in test_D08
+    self.assertEqual(ds["existing_scanner"].status,"available")
+                     ~~^^^^^^^^^^^^^^^^^^^^
+KeyError: 'existing_scanner'
+
+======================================================================
+FAIL: test_D03 (test_r2.PublicCases.test_D03)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SoftWare\VScode\install\Project\intent-demand-lab\tests\test_r2.py", line 64, in test_D03
+    self.assertIn("接收", d.next_step)
+AssertionError: '接收' not found in '先做一页，核对清晰度与文件格式。'
+
+======================================================================
+FAIL: test_D07 (test_r2.PublicCases.test_D07)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\SoftWare\VScode\install\Project\intent-demand-lab\tests\test_r2.py", line 135, in test_D07
+    self.assertEqual(propose_needs(c), ())
+AssertionError: Tuples differ: (Need(key='delivery', outcome='这次交出合格的电子文件', success_check='按接收方的格式要求验一份文件'),) != ()
+
+First tuple contains 1 additional elements.
+First extra element 0:
+Need(key='delivery', outcome='这次交出合格的电子文件', success_check='按接收方的格式要求验一份文件')
+
+- (Need(key='delivery', outcome='这次交出合格的电子文件', success_check='按接收方的格式要求验一份文件'),)
++ ()
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.026s
+
+FAILED (failures=2, errors=5)

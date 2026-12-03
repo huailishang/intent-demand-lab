@@ -1,0 +1,52 @@
+"""Rank needs and directions separately by explicit user preference."""
+from dataclasses import dataclass
+from .context import TaskContext
+from .directions import Direction, propose_directions
+from .needs import Need, propose_needs
+
+PRIORITIES = {
+    "avoid_device_purchase": "先用现有工具或服务",
+    "try_this_batch": "先试着处理本批",
+    "research_home_workflow": "优先研究长期在家处理做法",
+    "budget": "优先控制预算",
+}
+
+def rank_needs(context: TaskContext, preferred: str | None = None) -> tuple[str, ...]:
+    """Return first-tier needs only; no user preference means no forced ranking."""
+    keys = tuple(n.key for n in propose_needs(context))
+    if preferred is None:
+        return keys
+    if preferred not in keys:
+        raise ValueError("本人优先需求不在当前候选中。")
+    return (preferred,)
+
+@dataclass(frozen=True)
+class Comparison:
+    context: TaskContext
+    need: Need
+    priority: str | None
+    first: tuple[str, ...]
+    directions: tuple[Direction, ...]
+    explanation: str
+    clarifications: tuple[str, ...] = ()
+
+def compare(context: TaskContext, need_key: str, priority: str | None = None) -> Comparison:
+    need = next((item for item in propose_needs(context) if item.key == need_key), None)
+    if need is None:
+        raise ValueError("请先选择当前可用的需求。")
+    if priority is not None and priority not in PRIORITIES:
+        raise ValueError("未知的比较标准。")
+    directions = propose_directions(context)
+    available = tuple(item for item in directions if item.status == "available")
+    questions = tuple(d.next_step for d in directions if d.status == "conditional")
+    if context.phone_available is True and context.phone_capture_accepted is None and need_key == "delivery":
+        questions = ("先确认接收方是否接受手机采集及文件格式。",) + tuple(q for q in questions if "手机采集" not in q)
+    if priority is None:
+        return Comparison(context, need, priority, tuple(item.key for item in available),
+                          directions, "尚无本人优先标准，可用方向保留并列。", questions)
+    first = tuple(item.key for item in available if priority in item.strengths)
+    explanation = (
+        f"按本人选择的「{PRIORITIES[priority]}」安排下一步。"
+        if first else "缺少符合本人优先标准的已确认依据；先核条件，不编造成本或推荐。"
+    )
+    return Comparison(context, need, priority, first, directions, explanation, questions)

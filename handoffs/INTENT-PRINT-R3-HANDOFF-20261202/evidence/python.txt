@@ -1,0 +1,1 @@
+D:\SoftWare\Anaconda\install\python.exe win32 3.12.3 | packaged by Anaconda, Inc. | (main, May  6 2024, 19:42:21) [MSC v.1916 64 bit (AMD64)]

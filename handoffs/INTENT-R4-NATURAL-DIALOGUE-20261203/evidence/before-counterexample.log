@@ -1,0 +1,6 @@
+{"check": "actual_source", "source": "D:\\SoftWare\\VScode\\install\\Project\\intent-demand-lab\\handoffs\\INTENT-PRINT-R3-HANDOFF-20261202\\isolated-shopping\\handoffs\\PRINTER-RESEARCH-ENTRY-PROTOTYPE-20261128\\prototype.py", "sha256": "6387cc378e7f8338dc8da9f59c4ecbfbec8dafe9ff1d7bb389f515d7a8e9e734", "bridge": "D:\\SoftWare\\VScode\\install\\Project\\shopping-decision-agent\\shopping_decision\\chat_bridge.py", "bridge_sha256": "1148a8ab89d98ae7f3b9c26b029a943f7677b546f854ee0b1782b7dd50f73d1f"}
+accepted
+{'binding': {'task_id': 'r3-public', 'revision': 1, 'generation': 2, 'comparison_id': '6eec9877813649ed935deec57e62309e', 'selection_id': '9db851039bfd46668a1bea7d9bdcb09f', 'scope': 'read_only_product_research', 'digest': 'ae1f6f909119081186c7fec7b965cdcaf7bd056e885c39f69d49e1cfa2c00fe4'}, 'research_id': 'f408d26258c64a43b639b167dcab7b72', 'result_id': 'result-one', 'synthetic_research': '合成研究结果，非真实商品证据'} duplicate
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AssertionError

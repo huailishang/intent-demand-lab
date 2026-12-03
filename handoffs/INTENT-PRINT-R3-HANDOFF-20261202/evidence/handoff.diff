@@ -1,0 +1,108 @@
+--- a/intent_demand/handoff.py
++++ b/intent_demand/handoff.py
+@@ -1,10 +1,12 @@
+ """Local explicit selection state; no consumer receipt or transaction authority."""
+ from copy import deepcopy
+ from dataclasses import dataclass
++import hashlib
++import json
+ from typing import Literal
+ from uuid import uuid4
+ from .context import TaskContext
+-from .priority import Comparison, compare
++from .priority import Comparison, compare, decision_compare
+ 
+ @dataclass(frozen=True)
+ class Decision:
+@@ -20,7 +22,8 @@
+     """Stateless legacy preview; a draft here is NOT an active confirmed handoff."""
+     if current != comparison.context:
+         raise ValueError("本次条件已经改变，请看更新后的比较再选择。")
+-    if comparison != compare(current, comparison.need.key, comparison.priority):
++    if comparison not in (compare(current, comparison.need.key, comparison.priority),
++                          decision_compare(current, comparison.need.key, comparison.priority)):
+         raise ValueError("比较内容与当前事实不符。")
+     if selected is None:
+         return Decision("deferred", "保留这些方向和待核项，等本人决定。")
+@@ -66,6 +69,8 @@
+         self._comparison_id = None
+         self._selected = None
+         self._decision = None
++        self._generation = 0
++        self._event = None
+ 
+     @property
+     def context(self):
+@@ -75,6 +80,20 @@
+     def active_draft(self):
+         return deepcopy(self._decision.shopping_handoff) if self._decision else None
+ 
++    def current_event(self):
++        """Trusted in-process read interface; the caller pins this instance, not an envelope-supplied service."""
++        return deepcopy(self._event)
++
++    def _publish(self, route, draft=None, comparison_id=None, selection_id=None):
++        self._generation += 1
++        payload = {"task_id": self._context.task_id, "revision": self._context.revision,
++                   "generation": self._generation, "comparison_id": comparison_id,
++                   "selection_id": selection_id, "scope": "read_only_product_research" if draft else "none",
++                   "route": route, "draft": deepcopy(draft)}
++        digest = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False,
++                                           separators=(",", ":")).encode()).hexdigest()
++        self._event = {**payload, "digest": digest}
++
+     def _invalidate(self):
+         self._comparison = None
+         self._comparison_id = None
+@@ -82,10 +101,11 @@
+         self._selected = None
+ 
+     def compare(self, need_key: str, priority: str | None = None) -> Comparison:
+-        comparison = compare(self._context, need_key, priority)
++        comparison = decision_compare(self._context, need_key, priority)
+         self._invalidate()
+         self._comparison = comparison
+         self._comparison_id = uuid4().hex
++        self._publish("deferred", comparison_id=self._comparison_id)
+         return comparison
+ 
+     def revise(self, context: TaskContext):
+@@ -93,25 +113,35 @@
+             raise ValueError("只接受当前任务的新事实版本。")
+         self._invalidate()
+         self._context = context
++        self._publish("deferred")
+ 
+     def withdraw(self) -> Decision:
+         self._invalidate()
++        self._publish("deferred")
+         return Decision("deferred", "已撤回，等待本人重新选择。")
+ 
+-    def select(self, comparison: Comparison, selected: str | None) -> Decision:
++    def select(self, comparison: Comparison, selected: str | None, *, confirm_need: bool = False) -> Decision:
++        """Trusted local explicit user-event handler; never expose as arbitrary model/message input."""
+         if comparison is not self._comparison or self._comparison_id is None:
+             raise ValueError("比较已失效，必须重新确认。")
+         if self._decision is not None:
+             if selected == self._selected:
+                 return deepcopy(self._decision)
+             raise ValueError("本次比较已经选择；改选须创建新比较。")
++        if selected is not None and comparison.need.confirmation == "conditional" and confirm_need is not True:
++            raise ValueError("先由本人确认该候选需求。")
+         decision = choose(self._context, comparison, selected)
++        selection_id = uuid4().hex
+         if decision.shopping_handoff is not None:
+             decision.shopping_handoff.update(confirmation_source="explicit_user_selection",
+-                                             selection_id=uuid4().hex,
+-                                             comparison_id=self._comparison_id)
++                                             selection_id=selection_id,
++                                             comparison_id=self._comparison_id,
++                                             generation=self._generation + 1,
++                                             need_confirmation="confirmed",
++                                             need_confirmation_source=("explicit_user_selection" if comparison.need.confirmation == "conditional" else "user_structured_confirmation"))
+         self._selected = selected
+         self._decision = decision
++        self._publish(decision.route, decision.shopping_handoff, self._comparison_id, selection_id)
+         return deepcopy(decision)
+ 
+     def accepts(self, draft: dict) -> bool:

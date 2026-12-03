@@ -1,0 +1,12 @@
+{
+  "task_id": "INTENT-R4-NATURAL-DIALOGUE-20261203",
+  "date": "2026-12-03",
+  "state": "FROZEN_CONDITIONAL_EXECUTOR",
+  "next_role": "Executor",
+  "baseline_head": "40d9bfe516f4e66ba7f46a567a8b08ffdb72f377",
+  "contract": {"path": "handoffs/INTENT-R4-NATURAL-DIALOGUE-20261203/CONTRACT.md", "sha256": "b393838fe5c8ab73068c74d9aec3bab44be172fc1a63d85f28f633eae16060ba"},
+  "prior_review": {"path": "handoffs/INTENT-PRINT-R3-HANDOFF-20261202/REVIEW.md", "sha256": "3e8a4cf93d78292c8f31d9ba222f994d3b2b73ce1a7067b3916fb996b62f589b", "status": "PARTIAL_FAIL"},
+  "authorization": {"intent_minimal_changes": true, "isolated_shopping_candidate": true, "shopping_original_write": false, "hub_write": false, "model": "existing_explicit_owner_authorization_only", "model_free_call_cap": 30, "paid_calls": false, "real_goods_api": false, "transaction": false, "commit": false, "push": false, "real_user_test": "explicit_consent_only"},
+  "review_required": true,
+  "report": "handoffs/INTENT-R4-NATURAL-DIALOGUE-20261203/REPORT.md"
+}

@@ -1,0 +1,3 @@
+222d1af1c3fb5b8ac1f1c31380062ae31a1a32c655d71389096754e5906b7706  ../shopping-decision-agent/handoffs/PRINTER-RESEARCH-ENTRY-PROTOTYPE-20261128/prototype.py
+1148a8ab89d98ae7f3b9c26b029a943f7677b546f854ee0b1782b7dd50f73d1f  ../shopping-decision-agent/shopping_decision/chat_bridge.py
+4a01aa872b9949a344fe1488e87b35e51ee502c8eafba949f06bde2194a84d2e  ../shopping-decision-agent/CURRENT.md

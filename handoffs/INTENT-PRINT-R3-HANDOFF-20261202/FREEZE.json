@@ -1,0 +1,28 @@
+{
+  "task_id": "INTENT-PRINT-R3-HANDOFF-20261202",
+  "state": "FROZEN_CONDITIONAL_EXECUTOR",
+  "date": "2026-12-02",
+  "next_role": "Executor",
+  "contract": {
+    "path": "handoffs/INTENT-PRINT-R3-HANDOFF-20261202/CONTRACT.md",
+    "sha256": "1b5b12ac0ecb1c2c7c64dde707aca5d0f5b693ba6d7576cf7c1aad255b75172e"
+  },
+  "prior_review": {
+    "path": "handoffs/INTENT-PRINT-R2-20261202/REVIEW.md",
+    "sha256": "f121650a8fcb22b1e6f14bb9966b1b252bec1564b1179d0d65748ccf5417222a",
+    "status": "PARTIAL_FAIL"
+  },
+  "authorization": {
+    "intent_minimal_changes": true,
+    "shopping_isolated_candidate": true,
+    "shopping_original_write": "explicit_owner_authorization_and_no_conflict_only",
+    "shopping_live_package_write": false,
+    "commit": false,
+    "push": false,
+    "external_api": false,
+    "new_model": false,
+    "transaction": false
+  },
+  "report": "handoffs/INTENT-PRINT-R3-HANDOFF-20261202/REPORT.md",
+  "review_required": true
+}

@@ -1,0 +1,105 @@
+{
+  "cli": [
+    {
+      "case": "D1",
+      "turns": 3,
+      "exit": 0,
+      "expected_refusals": 0,
+      "actual_refusals": 0,
+      "missing": [],
+      "pass_": true
+    },
+    {
+      "case": "D2",
+      "turns": 5,
+      "exit": 0,
+      "expected_refusals": 0,
+      "actual_refusals": 0,
+      "missing": [],
+      "pass_": true
+    },
+    {
+      "case": "D3",
+      "turns": 5,
+      "exit": 0,
+      "expected_refusals": 0,
+      "actual_refusals": 0,
+      "missing": [],
+      "pass_": true
+    },
+    {
+      "case": "D4",
+      "turns": 6,
+      "exit": 0,
+      "expected_refusals": 0,
+      "actual_refusals": 0,
+      "missing": [],
+      "pass_": true
+    },
+    {
+      "case": "D5",
+      "turns": 11,
+      "exit": 0,
+      "expected_refusals": 1,
+      "actual_refusals": 1,
+      "missing": [],
+      "pass_": true
+    },
+    {
+      "case": "D6",
+      "turns": 14,
+      "exit": 0,
+      "expected_refusals": 1,
+      "actual_refusals": 1,
+      "missing": [],
+      "pass_": true
+    },
+    {
+      "case": "boundary",
+      "turns": 2,
+      "exit": 0,
+      "expected_refusals": 0,
+      "actual_refusals": 0,
+      "missing": [],
+      "pass_": true
+    }
+  ],
+  "turn_api_metrics": [
+    {
+      "case": "D1",
+      "clarifications": 0,
+      "corrections": 0,
+      "route_at_metrics": "self_service"
+    },
+    {
+      "case": "D2",
+      "clarifications": 1,
+      "corrections": 0,
+      "route_at_metrics": "self_service"
+    },
+    {
+      "case": "D3",
+      "clarifications": 0,
+      "corrections": 0,
+      "route_at_metrics": "shopping_research"
+    },
+    {
+      "case": "D4",
+      "clarifications": 0,
+      "corrections": 0,
+      "route_at_metrics": "self_service"
+    },
+    {
+      "case": "D5",
+      "clarifications": 0,
+      "corrections": 0,
+      "route_at_metrics": "shopping_research"
+    },
+    {
+      "case": "D6",
+      "clarifications": 0,
+      "corrections": 0,
+      "route_at_metrics": "shopping_research"
+    }
+  ]
+}

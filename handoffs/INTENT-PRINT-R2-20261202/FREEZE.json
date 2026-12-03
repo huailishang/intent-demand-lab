@@ -1,0 +1,27 @@
+{
+  "task_id": "INTENT-PRINT-R2-20261202",
+  "state": "FROZEN_EXECUTOR",
+  "date": "2026-12-02",
+  "role": "Evaluator",
+  "next_role": "Executor",
+  "baseline_head": "40d9bfe516f4e66ba7f46a567a8b08ffdb72f377",
+  "contract": {
+    "path": "handoffs/INTENT-PRINT-R2-20261202/CONTRACT.md",
+    "sha256": "a8cb0d5dc4e68bfd348295b85fc8fc4ba8e7943597b530a391cf5f911ca5037c"
+  },
+  "holdout": {
+    "count": 2,
+    "owner_only": true,
+    "sha256": "85e1c5ba15b932e93010c9baac1a4f7bb02be5a4e71eabd58c753dd9f7a4c82a"
+  },
+  "report": "handoffs/INTENT-PRINT-R2-20261202/REPORT.md",
+  "authorization": {
+    "local_synthetic": true,
+    "commit": false,
+    "push": false,
+    "external_api": false,
+    "new_model": false,
+    "shopping_repo_write": false
+  },
+  "review_required": true
+}
