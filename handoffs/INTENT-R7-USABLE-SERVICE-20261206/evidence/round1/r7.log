@@ -1,0 +1,25 @@
+F1-natural-action-unconfirmed PASS
+F1-natural-action-confirmed PASS
+F2-no-research-before-confirm PASS
+F2-confirmed-research-consumed PASS
+F2-selection-idempotent PASS
+F2-result-and-duplicate PASS
+F2-revision-revokes PASS
+F2-recomputed-scanner PASS
+F2-late-rejected PASS
+F2-denied-device PASS
+RV6-01-exact-natural-expression PASS
+F2-final-self-service PASS
+natural-need-proposal PASS
+natural-need-confirm PASS
+natural-priority-proposal PASS
+natural-priority-confirm PASS
+natural-selection PASS
+natural-defer-proposal PASS
+natural-defer-confirm PASS
+ambiguous-no-implicit-selection PASS
+ambiguity-confirm-rejected PASS
+offline-friendly-选择 已有扫描仪 PASS
+offline-friendly-优先 随便 PASS
+offline-friendly-需求 别的事情 PASS
+{"mode": "CHAT_MODEL_MANUAL", "known_only": true, "automatic_model": false, "api_calls": 0, "pass": 24, "total": 24}

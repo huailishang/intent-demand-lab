@@ -1,0 +1,14 @@
+{
+  "task_id": "INTENT-R5-MODEL-UNDERSTANDING-20261205",
+  "date": "2026-12-06",
+  "source": "负责人当前会话明确授权",
+  "authorization": "授权意图识别智能体R5使用现有魔搭免费模型白名单，优先千问，仅用于合成文印案例。执行者最多20次调用（含重试），评估者预留10次。仅使用免费额度，禁止付费。连续完成剩余任务后统一交评估者。",
+  "provider": "modelscope",
+  "preferred_model": "Qwen/Qwen3.8-Flash-Next",
+  "executor_cap": 20,
+  "evaluator_reserved": 10,
+  "paid": false,
+  "synthetic_only": true,
+  "free_account_evidence_required": true,
+  "actual_calls_at_record": 0
+}

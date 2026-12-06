@@ -1,0 +1,49 @@
+{
+  "task_id": "INTENT-R7-USABLE-SERVICE-20261206",
+  "date": "2026-12-06",
+  "state": "FROZEN_CONDITIONAL_EXECUTOR",
+  "next_role": "Executor",
+  "baseline_head": "5ed3099",
+  "baseline_current_sha256": "4a0d31d3ffcbcac630e180c2391e4376e9facaed8aac0566f133bccb1d503cfc",
+  "baseline_r6_candidate": {
+    "path": "handoffs/INTENT-R6-INTERACTIVE-CLOSURE-20261206/CANDIDATE.sha256",
+    "sha256": "cfc851436c3bc04309ec141dc5b387f623e4505565a6dd651afaab622123621d"
+  },
+  "contract": {
+    "path": "handoffs/INTENT-R7-USABLE-SERVICE-20261206/CONTRACT.md",
+    "sha256": "e4850cb819c6f132c81832cf8c5880f35d925e97cc49d36c51ccc4e60976392a"
+  },
+  "review": {
+    "path": "handoffs/INTENT-R7-USABLE-SERVICE-20261206/REVIEW.md",
+    "sha256": "dce319bbad9c87801ecb5e43b2a8e5b63dcc0cce999b901aa9c38ec93f0e7168"
+  },
+  "validation": {
+    "path": "handoffs/INTENT-R7-USABLE-SERVICE-20261206/VALIDATION_PLAN.md",
+    "sha256": "bdf77037014c06ab5df50c8b4437aa13b81566ff96c30a98e5d7ab3a9cf63d31"
+  },
+  "authorization": {
+    "intent_minimal_changes": true,
+    "isolated_shopping": true,
+    "shopping_original_write": false,
+    "hub_write": false,
+    "organization_os_write": false,
+    "model": "current conversation model; existing authorized automatic channel only if verified available, no extra costs or credentials; else blocked",
+    "modelscope_calls": false,
+    "external_model_api": false,
+    "new_paid_api": false,
+    "synthetic_only": true,
+    "real_goods_api": false,
+    "transaction": false,
+    "commit": false,
+    "push": false,
+    "real_user_test": "explicit consent only"
+  },
+  "independent_review": {
+    "fresh_cases_after_candidate_freeze": 2,
+    "min_total": 18,
+    "min_each": 8,
+    "prior_cases_regression_only": true
+  },
+  "report": "handoffs/INTENT-R7-USABLE-SERVICE-20261206/REPORT.md",
+  "review_required": true
+}

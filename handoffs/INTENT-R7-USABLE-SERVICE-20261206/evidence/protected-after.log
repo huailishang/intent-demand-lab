@@ -1,0 +1,11 @@
+R7 final read-only protection check (2026-12-06)
+Command: sha256sum -c evidence/protected-before.sha256 (run from repository root with full path)
+../shopping-decision-agent/CURRENT.md: OK
+../shopping-decision-agent/shopping_decision/chat_bridge.py: OK
+../shopping-decision-agent/handoffs/PRINTER-RESEARCH-ENTRY-PROTOTYPE-20261128/prototype.py: OK
+../personal-agent-hub/CURRENT.md: FAILED
+../organization-os/CURRENT.md: OK
+Hub CURRENT current SHA256: 2d091a88d56d47041b5d68f82a35f04797aef11eed2d91445208553886a7d6c3
+Hub HEAD: 5d307837be7e2b9fd8a581583ab0c7a109975391
+Hub CURRENT now records task 51 freeze and independent evaluation. Concurrent change observed; R7 did not write or revert the Hub. Not a claim of whole-repository integrity or sole attribution of all concurrent changes.
+R6 candidate live mismatches: dialogue.py, model_bridge.py, semantic.py (R7 implementation changes). Original bytes archived under evidence/baseline; all three archived SHA256 match R6 candidate entries. Contract/review/validation/frozen CURRENT/R6 manifest all match FREEZE. Baseline HEAD 5ed3099; saved initial verification 66/66.

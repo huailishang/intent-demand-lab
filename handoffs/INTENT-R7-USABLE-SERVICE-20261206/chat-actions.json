@@ -1,0 +1,45 @@
+{
+  "provenance": "2026-12-06 当前 ChatGPT GPT-6.2 执行者针对已知F2及最小动作门禁用例实际生成语义动作候选；绑定字段由运行时复制；非自动模型推理、非独立盲测。",
+  "entries": [
+    {
+      "text": "选择 已有扫描仪",
+      "kind": "choose",
+      "key": "existing_scanner"
+    },
+    {
+      "text": "那先看看设备怎么选吧",
+      "kind": "choose",
+      "key": "device"
+    },
+    {
+      "text": "还是用手边的手机吧",
+      "kind": "choose",
+      "key": "phone"
+    },
+    {
+      "text": "长期的事先放一边，先把这次交付办好",
+      "kind": "need",
+      "key": "delivery"
+    },
+    {
+      "text": "我更看重先用现成的东西",
+      "kind": "priority",
+      "key": "avoid_device_purchase"
+    },
+    {
+      "text": "这事暂时先不办了",
+      "kind": "defer",
+      "key": null
+    },
+    {
+      "text": "那个比较好？",
+      "units": [
+        {
+          "quote": "那个比较好？",
+          "status": "unresolved",
+          "candidates": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "task_id": "INTENT-R6-INTERACTIVE-CLOSURE-20261206",
+  "date": "2026-12-06",
+  "state": "FROZEN_CONDITIONAL_EXECUTOR",
+  "next_role": "Executor",
+  "baseline_head": "5ed3099f2e8c47e461c1534219d5954b12cd9ad0",
+  "baseline_current_sha256": "bc6977d36adba6df124f2680d9e98b8923428734657b4c02c8f8f36cc1809858",
+  "baseline_r5_candidate": {
+    "path": "handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/CHAT-MODEL-CANDIDATE.sha256",
+    "sha256": "b0760be3280a03fdaa47b2a82b1f8a49361889e40bc28ee28c51c773db8a8584"
+  },
+  "contract": {
+    "path": "handoffs/INTENT-R6-INTERACTIVE-CLOSURE-20261206/CONTRACT.md",
+    "sha256": "d43f1f76aa57158572107237d9ff05097ab91052cf569861f669168d32102d4e"
+  },
+  "review": {
+    "path": "handoffs/INTENT-R6-INTERACTIVE-CLOSURE-20261206/REVIEW.md",
+    "sha256": "e00b25175dd613989df06d1a48924f96dad64072f04cf408e6f7e5fba9703731"
+  },
+  "validation": {
+    "path": "handoffs/INTENT-R6-INTERACTIVE-CLOSURE-20261206/VALIDATION_PLAN.md",
+    "sha256": "eaac60b175ab8e13590825f4516c64ab88141088fe8bd26da208e1570fc71c3d"
+  },
+  "authorization": {
+    "intent_minimal_changes": true,
+    "isolated_shopping": true,
+    "shopping_original_write": false,
+    "hub_write": false,
+    "organization_os_write": false,
+    "model": "current conversation model; preexisting authorized Codex/ChatGPT automatic channel only if actually available without added cost or new credentials; else blocked",
+    "modelscope_calls": false,
+    "new_paid_api": false,
+    "synthetic_only": true,
+    "real_goods_api": false,
+    "transaction": false,
+    "commit": false,
+    "push": false,
+    "real_user_test": "explicit consent only"
+  },
+  "independent_review": {
+    "fresh_cases_after_candidate_freeze": 2,
+    "min_total": 18,
+    "min_each": 8,
+    "prior_cases_regression_only": true
+  },
+  "report": "handoffs/INTENT-R6-INTERACTIVE-CLOSURE-20261206/REPORT.md",
+  "review_required": true
+}

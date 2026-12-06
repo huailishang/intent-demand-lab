@@ -1,0 +1,1 @@
+{"authorized": true, "model": "Qwen/Qwen3.8-Flash-Next", "free_route": "https://api-inference.modelscope.cn/v1/chat/completions", "credential_present": false, "executor_cap": 20, "evaluator_reserved": 10, "model_calls": 0, "mode": "preflight_only"}

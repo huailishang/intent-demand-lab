@@ -1,0 +1,10 @@
+test_duplicate_and_stale_binding (__main__.Protocol.test_duplicate_and_stale_binding) ... ok
+test_existing_protocol_and_dialogue (__main__.Protocol.test_existing_protocol_and_dialogue) ... ok
+test_provider_rejection (__main__.Protocol.test_provider_rejection) ... {"mode": "SYNTHETIC_PROTOCOL_ONLY", "provider": "modelscope", "model": "Qwen/Qwen3.8-Flash-Next", "outcome": "success", "fixture": {"task_id": "6a90687c9489437d9ba3497327e7076c", "revision": 2, "turn": 3, "units": [{"quote": "手机被同事拿走了", "status": "understood", "candidates": [{"field": "phone_available", "value": false}]}, {"quote": "纸件不能外带", "status": "understood", "candidates": [{"field": "papers_must_stay_home", "value": true}]}]}}
+ok
+test_reject_nonliteral_or_uncovered (__main__.Protocol.test_reject_nonliteral_or_uncovered) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.017s
+
+OK

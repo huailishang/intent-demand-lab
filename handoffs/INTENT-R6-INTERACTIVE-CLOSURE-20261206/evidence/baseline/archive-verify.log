@@ -1,0 +1,13 @@
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/CHAT-MODEL-EXECUTOR-REPORT.md OK handoffs\INTENT-R5-MODEL-UNDERSTANDING-20261205\CHAT-MODEL-EXECUTOR-REPORT.md
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/LIVE-RUNNER-CANDIDATE.sha256 OK handoffs\INTENT-R5-MODEL-UNDERSTANDING-20261205\LIVE-RUNNER-CANDIDATE.sha256
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/chat-model-candidates.json OK handoffs\INTENT-R5-MODEL-UNDERSTANDING-20261205\chat-model-candidates.json
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/chat-model-evidence/CURRENT-chat-model-candidate.md OK handoffs\INTENT-R5-MODEL-UNDERSTANDING-20261205\chat-model-evidence\CURRENT-chat-model-candidate.md
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/chat-model-evidence/dialogues.jsonl OK handoffs\INTENT-R5-MODEL-UNDERSTANDING-20261205\chat-model-evidence\dialogues.jsonl
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/chat-model-evidence/replay.log OK handoffs\INTENT-R5-MODEL-UNDERSTANDING-20261205\chat-model-evidence\replay.log
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/chat-model-evidence/summary.json OK handoffs\INTENT-R5-MODEL-UNDERSTANDING-20261205\chat-model-evidence\summary.json
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/replay_chat_model.py OK handoffs\INTENT-R5-MODEL-UNDERSTANDING-20261205\replay_chat_model.py
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/run_live_r5.py OK handoffs\INTENT-R5-MODEL-UNDERSTANDING-20261205\run_live_r5.py
+intent_demand/dialogue.py OK handoffs\INTENT-R6-INTERACTIVE-CLOSURE-20261206\evidence\baseline\dialogue.py
+intent_demand/model_bridge.py OK handoffs\INTENT-R6-INTERACTIVE-CLOSURE-20261206\evidence\baseline\model_bridge.py
+intent_demand/semantic.py OK handoffs\INTENT-R6-INTERACTIVE-CLOSURE-20261206\evidence\baseline\semantic.py
+baseline CURRENT OK

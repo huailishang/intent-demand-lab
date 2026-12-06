@@ -1,0 +1,13 @@
+facts-await-confirm PASS
+action-await-confirm PASS
+confirmed-research PASS
+current-result-visible PASS
+revision-invalidates-result PASS
+current-goal-no-retired-preference PASS
+rejected-device-not-an-option PASS
+natural-choice-await-confirm PASS
+self-service PASS
+process-exit-zero PASS
+operator-technical-fields-not-in-user-output PASS
+four-manual-requests PASS
+ACTUAL USER CLI 12 / 12 PASS

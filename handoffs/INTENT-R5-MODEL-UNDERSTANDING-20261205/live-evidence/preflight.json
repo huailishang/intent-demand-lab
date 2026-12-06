@@ -1,0 +1,1 @@
+{"credential_present": false, "route": "https://api-inference.modelscope.cn/v1/chat/completions", "preflight": {"provider": "modelscope", "model": "Qwen/Qwen3.8-Flash-Next", "host": "api-inference.modelscope.cn", "tls_verified": true, "http_status": 200, "redirect_blocked": false, "model_generation": false, "credentials_sent": false}}

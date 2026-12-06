@@ -1,0 +1,284 @@
+{
+  "provenance": "当前 ChatGPT GPT-6.2 执行者逐条理解已知合成案例；R6 新扩展 intent 元数据与纠正乱序模型候选由本会话生成；非独立、非自动推理、无 API。旧9例复用 R5 会话生成候选，仅作为回归。",
+  "entries": [
+    {
+      "case": "E1",
+      "text": "隔三岔五就得扫描家里的材料，不用交给别人，先看看设备怎么选",
+      "intent": {
+        "domain": "document",
+        "goal_quote": "隔三岔五就得扫描家里的材料",
+        "needs": [
+          {
+            "key": "recurring",
+            "quote": "隔三岔五就得扫描家里的材料"
+          }
+        ],
+        "clarify": []
+      },
+      "units": [
+        {
+          "quote": "隔三岔五就得扫描家里的材料",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "household_scanning_recurs",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "不用交给别人",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "delivery_required",
+              "value": false
+            }
+          ]
+        },
+        {
+          "quote": "先看看设备怎么选",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "priority",
+              "value": "research_home_workflow"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "E1-repair",
+      "text": "还是算了，机器不研究了，手头那台扫描仪能用，也认可它的输出",
+      "intent": {
+        "domain": "document",
+        "goal_quote": null,
+        "needs": [],
+        "clarify": []
+      },
+      "units": [
+        {
+          "quote": "还是算了",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "research_declined",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "机器不研究了",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "research_declined",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "手头那台扫描仪能用",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "existing_scanner_available",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "也认可它的输出",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "existing_scanner_accepted",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "E2",
+      "text": "把这三页材料弄成一个附件发给老师，她说照片可以，我手里有手机，只用这一回",
+      "intent": {
+        "domain": "document",
+        "goal_quote": "把这三页材料弄成一个附件发给老师",
+        "needs": [
+          {
+            "key": "delivery",
+            "quote": "把这三页材料弄成一个附件发给老师"
+          }
+        ],
+        "clarify": []
+      },
+      "units": [
+        {
+          "quote": "把这三页材料弄成一个附件发给老师",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "delivery_required",
+              "value": true
+            },
+            {
+              "field": "batch",
+              "value": "三页"
+            }
+          ]
+        },
+        {
+          "quote": "她说照片可以",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_capture_accepted",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "我手里有手机",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_available",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "只用这一回",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "household_scanning_recurs",
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "other",
+      "text": "最近准备学习嵌入式开发，但下班时间不固定",
+      "intent": {
+        "domain": "other",
+        "goal_quote": "最近准备学习嵌入式开发",
+        "needs": [],
+        "clarify": []
+      },
+      "units": [
+        {
+          "quote": "最近准备学习嵌入式开发",
+          "status": "unresolved",
+          "candidates": []
+        },
+        {
+          "quote": "但下班时间不固定",
+          "status": "unresolved",
+          "candidates": []
+        }
+      ]
+    },
+    {
+      "case": "other-follow",
+      "text": "优先把基础知识学清楚",
+      "intent": {
+        "domain": "other",
+        "goal_quote": "优先把基础知识学清楚",
+        "needs": [],
+        "clarify": []
+      },
+      "units": [
+        {
+          "quote": "优先把基础知识学清楚",
+          "status": "unresolved",
+          "candidates": []
+        }
+      ]
+    },
+    {
+      "case": "decline-only",
+      "text": "设备先不研究了",
+      "intent": {
+        "domain": "document",
+        "goal_quote": null,
+        "needs": [],
+        "clarify": [
+          "existing_scanner_available"
+        ]
+      },
+      "units": [
+        {
+          "quote": "设备先不研究了",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "research_declined",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "conflict",
+      "text": "手机能用，手机其实不能用",
+      "intent": {
+        "domain": "document",
+        "goal_quote": null,
+        "needs": [],
+        "clarify": [
+          "phone_available"
+        ]
+      },
+      "units": [
+        {
+          "quote": "手机能用",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_available",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "手机其实不能用",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_available",
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "conflict-repair",
+      "text": "我确认手机不能用",
+      "intent": {
+        "domain": "document",
+        "goal_quote": null,
+        "needs": [],
+        "clarify": []
+      },
+      "units": [
+        {
+          "quote": "我确认手机不能用",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_available",
+              "value": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

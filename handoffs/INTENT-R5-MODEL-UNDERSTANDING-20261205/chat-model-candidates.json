@@ -1,0 +1,496 @@
+{
+  "provenance": "2026-12-06 当前 ChatGPT GPT-6.2 执行者在会话中逐条生成语义候选；已知公开合成案例，非独立、非 API、非 Codex CLI；重放器附加实际任务/版本/轮次，不模拟服务端回执。",
+  "entries": [
+    {
+      "case": "N1",
+      "text": "得把三张纸弄成PDF发给物业，手机就在我旁边，物业说照片也行，办完就不用了",
+      "units": [
+        {
+          "quote": "得把三张纸弄成PDF发给物业",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "batch",
+              "value": "三张"
+            },
+            {
+              "field": "delivery_required",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "手机就在我旁边",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_available",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "物业说照片也行",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_capture_accepted",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "办完就不用了",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "household_scanning_recurs",
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "N2",
+      "text": "每周都要扫描，不需要交电子文件，优先研究设备",
+      "units": [
+        {
+          "quote": "每周都要扫描",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "household_scanning_recurs",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "不需要交电子文件",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "delivery_required",
+              "value": false
+            }
+          ]
+        },
+        {
+          "quote": "优先研究设备",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "priority",
+              "value": "research_home_workflow"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "N2",
+      "text": "我现在不想研究设备了，预算500元",
+      "units": [
+        {
+          "quote": "我现在不想研究设备了",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "research_declined",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "预算500元",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "budget",
+              "value": "预算500元"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "N3",
+      "text": "交电子文件，只有这一次，手边有手机，对方接受手机采集",
+      "units": [
+        {
+          "quote": "交电子文件",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "delivery_required",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "只有这一次",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "household_scanning_recurs",
+              "value": false
+            }
+          ]
+        },
+        {
+          "quote": "手边有手机",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_available",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "对方接受手机采集",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_capture_accepted",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "N3",
+      "text": "手机被同事拿走了，纸件不能外带",
+      "units": [
+        {
+          "quote": "手机被同事拿走了",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_available",
+              "value": false
+            }
+          ]
+        },
+        {
+          "quote": "纸件不能外带",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "papers_must_stay_home",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "D1",
+      "text": "今天要交电子文件，两页，只有这一次，手边有手机，对方接受手机扫描，先用手边工具",
+      "units": [
+        {
+          "quote": "今天要交电子文件",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "deadline",
+              "value": "今天"
+            },
+            {
+              "field": "delivery_required",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "两页",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "batch",
+              "value": "两页"
+            }
+          ]
+        },
+        {
+          "quote": "只有这一次",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "household_scanning_recurs",
+              "value": false
+            }
+          ]
+        },
+        {
+          "quote": "手边有手机",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_available",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "对方接受手机扫描",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_capture_accepted",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "先用手边工具",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "priority",
+              "value": "avoid_device_purchase"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "D2",
+      "text": "纸件得扫成电子版，只有这一次，手边有手机，大概下周",
+      "units": [
+        {
+          "quote": "纸件得扫成电子版",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "delivery_required",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "只有这一次",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "household_scanning_recurs",
+              "value": false
+            }
+          ]
+        },
+        {
+          "quote": "手边有手机",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_available",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "大概下周",
+          "status": "uncertain",
+          "candidates": [
+            {
+              "field": "deadline",
+              "value": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "D2",
+      "text": "可以",
+      "question": "phone_capture_accepted",
+      "units": [
+        {
+          "quote": "可以",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_capture_accepted",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "D3",
+      "text": "每周都要扫描，纸件不能外带，不需要交电子文件，预算800元，优先研究设备",
+      "units": [
+        {
+          "quote": "每周都要扫描",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "household_scanning_recurs",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "纸件不能外带",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "papers_must_stay_home",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "不需要交电子文件",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "delivery_required",
+              "value": false
+            }
+          ]
+        },
+        {
+          "quote": "预算800元",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "budget",
+              "value": "预算800元"
+            }
+          ]
+        },
+        {
+          "quote": "优先研究设备",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "priority",
+              "value": "research_home_workflow"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "D4",
+      "text": "这次交电子文件，以后常扫描，手边有手机，老师接受手机采集",
+      "units": [
+        {
+          "quote": "这次交电子文件",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "delivery_required",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "以后常扫描",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "household_scanning_recurs",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "手边有手机",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_available",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "老师接受手机采集",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_capture_accepted",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "D5",
+      "text": "每月都要扫描，交电子文件，手边有手机，对方接受手机采集",
+      "units": [
+        {
+          "quote": "每月都要扫描",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "household_scanning_recurs",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "交电子文件",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "delivery_required",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "手边有手机",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_available",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "对方接受手机采集",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "phone_capture_accepted",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "D6",
+      "text": "每月得扫描，不需要交电子文件",
+      "units": [
+        {
+          "quote": "每月得扫描",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "household_scanning_recurs",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "不需要交电子文件",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "delivery_required",
+              "value": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+test_cancel_never_grants (__main__.Boundary.test_cancel_never_grants) ... ok
+test_invalid_binding_and_option_fail_closed (__main__.Boundary.test_invalid_binding_and_option_fail_closed) ... ok
+test_mixed_fact_and_action_rejected (__main__.Boundary.test_mixed_fact_and_action_rejected) ... ok
+test_new_explicit_action_supersedes (__main__.Boundary.test_new_explicit_action_supersedes) ... ok
+test_stale_current_event_rejects (__main__.Boundary.test_stale_current_event_rejects) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.018s
+
+OK

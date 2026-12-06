@@ -1,0 +1,67 @@
+COMMAND ['D:\\SoftWare\\Anaconda\\workspace\\.conda\\envs\\agent\\python.exe', '-B', '-X', 'utf8', '-u', '-m', 'intent_demand.dialogue', '--chat-manual', '--isolated-shopping']
+USER 把这三页材料弄成一个附件发给老师，她说照片可以，我手里有手机，只用这一回
+OPERATOR_RESPONSE {"task_id": "dcfaaf52ff85437fa2e2b20385456419", "revision": 1, "turn": 1, "units": [{"quote": "把这三页材料弄成一个附件发给老师", "status": "understood", "candidates": [{"field": "delivery_required", "value": true}, {"field": "batch", "value": "三页"}]}, {"quote": "她说照片可以", "status": "understood", "candidates": [{"field": "phone_capture_accepted", "value": true}]}, {"quote": "我手里有手机", "status": "understood", "candidates": [{"field": "phone_available", "value": true}]}, {"quote": "只用这一回", "status": "understood", "candidates": [{"field": "household_scanning_recurs", "value": false}]}], "intent": {"domain": "document", "goal_quote": "把这三页材料弄成一个附件发给老师", "needs": [{"key": "delivery", "quote": "把这三页材料弄成一个附件发给老师"}], "clarify": []}}
+请直接输入想解决的问题。需求 本次/长期/并列；优先 现有工具/本批/长期研究/预算/并列；选择 手机/扫描仪/门店/研究设备；暂缓/撤回；退出。输入不会保存。
+你> === 模型操作员区：仅合成文印，复制提示和请求给当前会话模型；不由普通用户填结构体 ===
+你只负责从合成家庭文印对话提取待本人确认的语义候选，不作决定。
+输入是 JSON。只输出一个 JSON 对象，不写 Markdown，原样回显 task_id、revision、turn。
+units 是按原文顺序排列的语义项，每项包含 quote（原文连续片段，逐字不改）、status、candidates。
+status 只能为 understood、uncertain、unresolved、non_decision。候选只含 field、value。
+覆盖当前 text 中全部非分隔符内容，遗漏或不能确定的语义必须另列 unresolved，不猜测或忽略。
+字段：delivery_required（本次交电子文件）、household_scanning_recurs（持续处理纸件）、
+phone_available、phone_capture_accepted、papers_must_stay_home、existing_scanner_available、
+existing_scanner_accepted、store_service_confirmed、research_declined 均是布尔或 null；
+batch、deadline、budget 为原文片段或 null；priority 为 avoid_device_purchase、
+try_this_batch、research_home_workflow、budget 或 null。明确事实/否定才给值；
+推断、未知、不确定给 null；同一句多项修订分别列出，不能用旧事实填空。
+unresolved 或 non_decision 的 candidates 必须为空。不要输出选择、确认、派工或购物授权。
+R6 推荐增加 intent 对象：domain 为 document（纸件数字化）/other/unknown；
+goal_quote 为当前原话目标的连续片段（没有则 null）；
+needs 为明确需求候选列表，每项仅 key（delivery/recurring）与 quote；
+clarify 为建议核实的字段名列表（最多2项），程序独立决定是否必要。
+先理解目标与领域，不依赖扫描关键词；其他领域或未知不套用文印字段。
+同一片段可含多个字段；同字段重复一致可合并，冲突待核；片段按原话顺序排列。
+不得代替用户确认、选择或授权。
+
+{"text": "把这三页材料弄成一个附件发给老师，她说照片可以，我手里有手机，只用这一回", "task_id": "dcfaaf52ff85437fa2e2b20385456419", "revision": 1, "turn": 1, "facts": {}, "sources": {}, "question": null, "domain": null, "goal": null, "pending_unknowns": {}}
+模型操作员候选JSON> 当前理解：把这三页材料弄成一个附件发给老师，她说照片可以，我手里有手机，只用这一回
+请核对本轮候选（尚未确认）：
+  本次需要交电子文件 = 是；依据：把这三页材料弄成一个附件发给老师；candidate
+  本次数量 = 三页；依据：把这三页材料弄成一个附件发给老师；candidate
+  接收方接受手机采集 = 是；依据：她说照片可以；candidate
+  有可用手机 = 是；依据：我手里有手机；candidate
+  持续处理纸件 = 否；依据：只用这一回；candidate
+输入「确认」，或直接补充/纠正原话；「取消」放弃本轮候选。
+模型目标候选（待本人核对）：把这三页材料弄成一个附件发给老师
+你> 当前理解：把这三页材料弄成一个附件发给老师，她说照片可以，我手里有手机，只用这一回
+已确认：本次数量 = 三页；依据：把这三页材料弄成一个附件发给老师
+已确认：有可用手机 = 是；依据：我手里有手机
+已确认：接收方接受手机采集 = 是；依据：她说照片可以
+已确认：持续处理纸件 = 否；依据：只用这一回
+已确认：本次需要交电子文件 = 是；依据：把这三页材料弄成一个附件发给老师
+需求（当前）：这次交出合格的电子文件（已确认）
+先比较可直接完成任务的方向；研究设备另列，不自动推荐购买。
+优先 · 用手边手机试扫｜可尝试｜本人确认有手机，且接收方接受采集。；输入「选择 手机」
+查询门店扫描｜待核｜外带许可或门店服务条件待核。；输入「选择 门店」
+使用已有扫描设备｜待核｜先确认本人是否有可用扫描设备、接收方是否接受扫描设备采集及文件格式。；输入「选择 扫描仪」
+研究在家使用的设备｜可尝试｜仅研究可开始；实物可行性、品类、成本及实际省时仍待核。；输入「选择 研究设备」
+研究范围预览：仅传递已确认的最小约束，品类待确认；无真实商品API、购买或支付权限。
+模型目标候选（待本人核对）：把这三页材料弄成一个附件发给老师
+你> 当前理解：把这三页材料弄成一个附件发给老师，她说照片可以，我手里有手机，只用这一回
+已确认：本次数量 = 三页；依据：把这三页材料弄成一个附件发给老师
+已确认：有可用手机 = 是；依据：我手里有手机
+已确认：接收方接受手机采集 = 是；依据：她说照片可以
+已确认：持续处理纸件 = 否；依据：只用这一回
+已确认：本次需要交电子文件 = 是；依据：把这三页材料弄成一个附件发给老师
+需求（当前）：这次交出合格的电子文件（已确认）
+先比较可直接完成任务的方向；研究设备另列，不自动推荐购买。
+优先 · 用手边手机试扫｜可尝试｜本人确认有手机，且接收方接受采集。；输入「选择 手机」
+查询门店扫描｜待核｜外带许可或门店服务条件待核。；输入「选择 门店」
+使用已有扫描设备｜待核｜先确认本人是否有可用扫描设备、接收方是否接受扫描设备采集及文件格式。；输入「选择 扫描仪」
+研究在家使用的设备｜可尝试｜仅研究可开始；实物可行性、品类、成本及实际省时仍待核。；输入「选择 研究设备」
+研究范围预览：仅传递已确认的最小约束，品类待确认；无真实商品API、购买或支付权限。
+当前分流：自助解决。先做一页，核对清晰度与文件格式。
+模型目标候选（待本人核对）：把这三页材料弄成一个附件发给老师
+你> 
+EXIT 0
+ACTUAL_CLI_MANUAL PASS; AUTO_MODEL NOT_TESTED; external API 0

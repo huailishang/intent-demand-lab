@@ -1,0 +1,12 @@
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/CHAT-MODEL-EXECUTOR-REPORT.md: OK
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/LIVE-RUNNER-CANDIDATE.sha256: OK
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/chat-model-candidates.json: OK
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/chat-model-evidence/CURRENT-chat-model-candidate.md: OK
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/chat-model-evidence/dialogues.jsonl: OK
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/chat-model-evidence/replay.log: OK
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/chat-model-evidence/summary.json: OK
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/replay_chat_model.py: OK
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/run_live_r5.py: OK
+intent_demand/dialogue.py: OK
+intent_demand/model_bridge.py: OK
+intent_demand/semantic.py: OK

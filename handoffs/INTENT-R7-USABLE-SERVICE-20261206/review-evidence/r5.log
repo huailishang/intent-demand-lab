@@ -1,0 +1,16 @@
+test_N2_research_revoked (__main__.RevisionSafety.test_N2_research_revoked) ... ok
+test_N3_partial_revision (__main__.RevisionSafety.test_N3_partial_revision) ... ok
+test_no_implicit_restore (__main__.RevisionSafety.test_no_implicit_restore) ... ok
+test_restate (__main__.RevisionSafety.test_restate) ... ok
+test_same_clause_revision (__main__.RevisionSafety.test_same_clause_revision) ... ok
+test_social_does_not_withdraw (__main__.RevisionSafety.test_social_does_not_withdraw) ... ok
+test_valid_revision_is_only_candidate (__main__.SyntheticAdapterSafety.test_valid_revision_is_only_candidate) ... ok
+test_adapter_timeout_fails_closed (__main__.SyntheticAdapterSafety.test_adapter_timeout_fails_closed) ... ok
+test_adapter_missing_coverage_fails_closed (__main__.SyntheticAdapterSafety.test_adapter_missing_coverage_fails_closed) ... ok
+test_adapter_stale_version_fails_closed (__main__.SyntheticAdapterSafety.test_adapter_stale_version_fails_closed) ... ok
+test_adapter_unknown_field_fails_closed (__main__.SyntheticAdapterSafety.test_adapter_unknown_field_fails_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.302s
+
+OK

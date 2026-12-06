@@ -1,0 +1,45 @@
+{
+  "task_id": "INTENT-R5-MODEL-UNDERSTANDING-20261205",
+  "date": "2026-12-05",
+  "state": "FROZEN_CONDITIONAL_EXECUTOR",
+  "next_role": "Executor",
+  "baseline_head": "5ed3099f2e8c47e461c1534219d5954b12cd9ad0",
+  "contract": {
+    "path": "handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/CONTRACT.md",
+    "sha256": "c4d58a8188933871b9834804880f0bec0cc9f9529ad0ed638600b5864c38ac25"
+  },
+  "prior_review": {
+    "path": "handoffs/INTENT-R4-NATURAL-DIALOGUE-20261203/REVIEW.md",
+    "sha256": "fcde6c0d74f4b5406633ffebc9c57303fd46d7c81d87f46a656c1346a41c4a21",
+    "status": "PARTIAL_FAIL"
+  },
+  "current_review": {
+    "path": "handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/REVIEW-20261205.md",
+    "sha256": "b93588a8d27288c2c0c2892dffa11086f21f7f932bf936c7f813c21972af2a6e"
+  },
+  "authorization": {
+    "intent_minimal_changes": true,
+    "isolated_shopping_candidate": true,
+    "shopping_original_write": false,
+    "hub_write": false,
+    "model": "explicit_project_specific_owner_authorization_required_not_granted_by_freeze",
+    "proposed_free_call_cap": 30,
+    "executor_cap": 20,
+    "evaluator_reserved": 10,
+    "paid_calls": false,
+    "synthetic_data_only": true,
+    "real_goods_api": false,
+    "transaction": false,
+    "commit": false,
+    "push": false,
+    "real_user_test": "explicit_consent_only"
+  },
+  "independent_review": {
+    "fresh_cases_after_candidate_freeze": 2,
+    "min_total": 18,
+    "min_each": 8,
+    "prior_cases_regression_only": true
+  },
+  "review_required": true,
+  "report": "handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/REPORT.md"
+}

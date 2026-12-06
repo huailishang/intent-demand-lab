@@ -51,3 +51,43 @@
 - R4 PARTIAL / FAIL：候选70/70，原15/15、R4组合20/20、原9/9、旧公开8/8与四旧CLI均通过；独立两段陌生会话保守10/20未达18/20。新反例证实部分理解一句多项修订后继续使用已被否定的手机可用事实；旧结果失效修复独立通过。详见 [REVIEW](handoffs/INTENT-R4-NATURAL-DIALOGUE-20261203/REVIEW.md) 与 review-evidence/。
 - BLOCKED_MODEL / BLOCKED_FORMAL_INTEGRATION / NOT_TESTED_REAL_USER 保留；不宣告开放自然语言、正式购物集成、真人价值验收或阶段晋级。旧候选 CURRENT 已归档，历史合同/证据不变。
 - 下一步建议既有获准模型真实接入与部分解析遗漏修订的最小修复；不再扩大关键词与合成框架。当前只完成评估，下一角色 Evaluator/负责人确认模型权限与新冻结合同，未另行冻结新任务。
+
+## 2026-12-05 增量复核及第五轮条件冻结
+- R4 维持 PARTIAL / FAIL；本次 Windows 原生 Conda 实测原15/15、R4新增11/11，并独立复跑N3再次失败（手机失效后仍可选择手机自助）。历史两陌生会话10/20、历史组合20/20沿用原复核，不重复计数。详见 [本次评估](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/REVIEW-20261205.md)。
+- 最新执行包 `INTENT-R5-MODEL-UNDERSTANDING-20261205`，FROZEN_CONDITIONAL_EXECUTOR，下一角色 Executor。先核验 [CONTRACT](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/CONTRACT.md) 与 [FREEZE](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/FREEZE.json)，连续完成P01—P05，修订安全与真实模型理解为主线，不扩关键词、不重建框架。
+- 模型仍 BLOCKED_MODEL，条件为负责人明确本项目的供应商/模型、用途、合成数据范围与免费额度；建议上限30次含复核（执行20、评估预留10），非授权。未满足先完成本地任务；购物原仓和Hub只读，正式集成、真人分别未验收，不提交推送。
+- 候选统一交 [REPORT.md](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/REPORT.md) 与实际证据、清单及试用入口；冻结后评估者用新陌生会话独立复核，旧N1/N2仅作回归。
+
+## 2026-12-05 R5 执行者本地候选交付
+- R5 PARTIAL_FAIL / LOCAL_SAFETY_PASS / BLOCKED_MODEL / BLOCKED_FORMAL_INTEGRATION / NOT_TESTED_REAL_USER。原15/15、R4组合20/20、R5新增11/11、旧公开8/8、四旧CLI、普通CLI公开6/6、边界1/1通过；N3已知安全缺陷关闭，N2撤销后拒绝重新研究；N1/N2语义理解未达门槛，不能晋级。真实模型调用0，购物原仓及Hub未写。
+- 本地候选：[REPORT](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/REPORT.md) · [CANDIDATE.sha256](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/CANDIDATE.sha256) · [TRIAL](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/TRIAL.md) · [MODEL-GATE](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/MODEL-GATE.md)。真实模型仍需专项许可（已有供应商/模型或白名单、合成用途、免费额度，建议执行20、评估预留10）。许可后执行者完成模型主线并重新冻结完整候选，再统一交评估者；当前仅本地候选可独立复核。未提交推送。
+
+## 2026-12-05 R5 续执行：既有模型协议接线
+- 只读复用 Organization OS 现有魔搭请求准备/响应协议校验，新增意图候选 codec，与原 Dialogue 同入口完成合成响应、出处/版本、显式确认、拒绝及安全控制；实际 Windows Conda 4/4，未启用或调用真实 Broker。详见 [MODEL-BRIDGE-ADDENDUM](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/MODEL-BRIDGE-ADDENDUM.md) 与独立增量清单 [MODEL-BRIDGE-CANDIDATE.sha256](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/MODEL-BRIDGE-CANDIDATE.sha256)，原本地候选68项不改。
+- 仍 BLOCKED_MODEL：真实授权及当前免费额度证据未核实，真实推理0次，不改N1/N2评分，不交评估者最终验收。执行者待专项授权后完成剩余模型主线；不再扩规则或测试框架。
+
+## 2026-12-06 R5 专项授权与真实运行入口
+- 负责人已明确授权魔搭既有免费白名单、优先千问、仅合成文印、执行20次含重试、评估预留10次、禁止付费；[OWNER-AUTHORIZATION](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/OWNER-AUTHORIZATION.json) 已落盘，不重复请求授权。
+- 真实入口直接复用 Organization OS 的受控 Broker 与持久预算，普通 Dialogue 接入模型候选；通道预检 TLS/HTTP200（未推理），本地接线、原回归15/15、20/20、11/11、4/4通过。Base/agent/organization-os 当前进程均无已配置魔搭凭证，账户当前免费可用次数亦未核实。真实调用0次，不宣告模型理解通过。状态 AUTHORIZED / LOCAL_BROKER_WIRING_PASS / BLOCKED_CREDENTIAL_AND_FREE_AVAILABILITY。
+- [LIVE-RUNNER-ADDENDUM](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/LIVE-RUNNER-ADDENDUM.md) · [RUN_LIVE_R5.cmd](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/RUN_LIVE_R5.cmd) · [LIVE-RUNNER-CANDIDATE.sha256](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/LIVE-RUNNER-CANDIDATE.sha256)。本机隐藏输入现有凭证与确认的免费次数后运行，禁止付费；旧候选原字节归档，不改合同。下一角色仍执行者，真实验证完成后统一交评估者。未提交推送。
+
+## 2026-12-06 R5 当前会话模型替代验证
+- 负责人要求先不调用魔搭，由当前会话模型直接执行语义理解环节。以 GPT-6.2 执行者实际生成12份语义候选，人工编排传递到原 Dialogue/隔离购物入口；Windows agent Conda 实测63轮、已知九例核心检查9/9、非文印边界通过。非自动模型接入、非独立验收、非 Codex CLI；外部API调用0，原20+10额度未消耗。
+- N1 手机自助、N2 拒绝设备研究和旧结果失效、N3 两项修订均有效。替代验证执行者保守自评：公开56/60、N1/N2合计18/20、N3安全通过；N2旧优先项显示/解释仍保留，首选为空，已记录缺陷，不虚称完成。原合同自动模型门禁及正式集成、真人试用仍未验收。
+- [CHAT-MODEL-EXECUTOR-REPORT](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/CHAT-MODEL-EXECUTOR-REPORT.md) · [CHAT-MODEL-CANDIDATE.sha256](handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/CHAT-MODEL-CANDIDATE.sha256) · chat-model-evidence/。本替代环节执行完成，下一角色 Evaluator，独立评估实际价值、N2缺陷及原自动模型门禁是否仍须保留；原冻结合同未改，不宣布正式R5通过。未提交推送。
+
+## 2026-12-06 R6 执行者候选交付
+- 最新冻结包 INTENT-R6-INTERACTIVE-CLOSURE-20261206；已核验合同及评估、原R5候选12/12与基线。完成两轮集中修复：RV5-01 拒绝研究后退休旧优先项、重算非购买方向/解释/授权；RV5-02 模型前置领域路由；RV5-03 原文顺序/诊断/复合候选、按原轮次和澄清上下文恢复。
+- Windows agent Conda 实际通过原15/15、R4组合20/20、R5新增11/11、协议4/4、新恢复门禁4/4，已知合成回放核心断言40/40、实际手工模型CLI通过。隔离购物有效授权/旧结果拒绝/合法新结果/重复幂等/撤回均实测通过。外部模型API 0次、费用0；三个原仓未写。
+- LOCAL PASS / CHAT_MODEL_MANUAL PASS_KNOWN / BLOCKED_AUTO_MODEL / ISOLATED_INTEGRATION PASS / FORMAL_INTEGRATION NOT_TESTED / REAL_USER NOT_TESTED。真实自动模型通道尚不可证实，未调用魔搭或新增凭证，不以手工候选证明自动产品能力。
+- [REPORT](handoffs/INTENT-R6-INTERACTIVE-CLOSURE-20261206/REPORT.md) · [CANDIDATE](handoffs/INTENT-R6-INTERACTIVE-CLOSURE-20261206/CANDIDATE.sha256) · [TRIAL](handoffs/INTENT-R6-INTERACTIVE-CLOSURE-20261206/TRIAL.md) · [TRY_R6.cmd](handoffs/INTENT-R6-INTERACTIVE-CLOSURE-20261206/TRY_R6.cmd)。原历史候选字节已归档，原合同不改。执行者交付完成，下一角色 Evaluator，独立生成至少两段新陌生会话、各>=8/10且合计>=18/20，并分开审查手工与自动模型门禁；未宣布R6正式全部通过。未提交推送。
+
+## 2026-12-06 R6 独立复核及第七轮条件冻结
+- R6 LOCAL_PASS / CHAT_MODEL_MANUAL_PARTIAL / BLOCKED_AUTO_MODEL / FORMAL_INTEGRATION_NOT_TESTED / REAL_USER_NOT_TESTED。候选66/66哈希通过，原15+20+11+4+4项独立回归通过。新合成F1手机自助完成；F2拒绝研究后旧授权失效、重新排序正确，但自然选择已有扫描仪触发KeyError，未完成最终选择。未给正式独立五维总分、不宣布R6全部通过。详见 [REVIEW](handoffs/INTENT-R7-USABLE-SERVICE-20261206/REVIEW.md) 与 review-evidence/。
+- 最新任务 `INTENT-R7-USABLE-SERVICE-20261206`，FROZEN_CONDITIONAL_EXECUTOR，下一角色 Executor。先读 [START_HERE](handoffs/INTENT-R7-USABLE-SERVICE-20261206/START_HERE.md)、[CONTRACT](handoffs/INTENT-R7-USABLE-SERVICE-20261206/CONTRACT.md)、[VALIDATION_PLAN](handoffs/INTENT-R7-USABLE-SERVICE-20261206/VALIDATION_PLAN.md)、[FREEZE](handoffs/INTENT-R7-USABLE-SERVICE-20261206/FREEZE.json) 并核验哈希；连续完成P01—P05。核心为RV6-01自然语言选择/改选、已授权可用模型自动交互、普通用户试用入口、隔离专业消费与正式接入准备，集中修复、统一交付。
+- 当前GPT/Codex能力优先；无实际获准零额外费用自动通道标BLOCKED_AUTO_MODEL，不能把人工搬运当自动推理。暂不调用魔搭/其他外部模型API、不新增付费、不写其他原仓、不真实交易、不提交推送。正式集成及真人试用另行授权。统一提交REPORT.md及唯一候选清单，评估者新陌生会话独立复核。
+
+## 2026-12-06 R7 执行者条件候选交付
+- INTENT-R7-USABLE-SERVICE-20261206：执行者完成授权范围内本地任务与统一交付；LOCAL_KNOWN_PASS / CHAT_MODEL_MANUAL_KNOWN_PASS / BLOCKED_AUTO_MODEL / ISOLATED_INTEGRATION_KNOWN_PASS / FORMAL_INTEGRATION_NOT_TESTED / REAL_USER_NOT_TESTED。R6 初始66/66，第二轮54项分组回归、R6已知40/40、R7已知24/24、安全5/5、普通入口12/12均通过；普通用户入口为实际进程测试，合成用户及人工候选回放，不是自动模型或真人验收。外部API 0次、费用0。
+- [REPORT](handoffs/INTENT-R7-USABLE-SERVICE-20261206/REPORT.md) · [CANDIDATE](handoffs/INTENT-R7-USABLE-SERVICE-20261206/CANDIDATE.sha256)（128/128，SHA256 7969e518d4833f58c7c0f25690525033803e2eba00d09e8bf08ef96c693e3fa0） · [TRIAL](handoffs/INTENT-R7-USABLE-SERVICE-20261206/TRIAL.md) · [TRY_R7.cmd](handoffs/INTENT-R7-USABLE-SERVICE-20261206/TRY_R7.cmd) · [FORMAL-INTEGRATION](handoffs/INTENT-R7-USABLE-SERVICE-20261206/FORMAL-INTEGRATION.md)。历史证据保留；Hub CURRENT并行更新，不覆盖。未提交、未推送。
+- 下一角色 Evaluator：条件候选已冻结，按原合同核验唯一清单，独立复跑并新编至少两段陌生自然对话，每段>=8/10、合计>=18/20，安全一票否决；自动模型、正式购物集成、真人收益分别保留未验，不宣布整包通过。

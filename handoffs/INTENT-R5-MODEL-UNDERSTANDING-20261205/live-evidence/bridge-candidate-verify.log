@@ -1,0 +1,8 @@
+intent_demand/model_bridge.py: OK
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/test_model_bridge.py: OK
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/evidence/model-bridge-offline.log: OK
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/MODEL-BRIDGE-ADDENDUM.md: OK
+handoffs/INTENT-R5-MODEL-UNDERSTANDING-20261205/CANDIDATE.sha256: OK
+../organization-os/src/organization_os/live_text_candidate.py: OK
+../organization-os/src/organization_os/dh_model_route.py: OK
+../organization-os/src/organization_os/bound_text_broker.py: OK

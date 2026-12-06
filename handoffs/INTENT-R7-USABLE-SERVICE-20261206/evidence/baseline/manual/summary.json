@@ -1,0 +1,171 @@
+{
+  "mode": "CHAT_MODEL_MANUAL",
+  "known_only": true,
+  "automatic_model": false,
+  "external_api_calls": 0,
+  "cost": 0,
+  "checks": [
+    {
+      "check": "R5-known-N1",
+      "pass": true
+    },
+    {
+      "check": "R5-known-N2",
+      "pass": true
+    },
+    {
+      "check": "R5-known-N3",
+      "pass": true
+    },
+    {
+      "check": "R5-known-D1",
+      "pass": true
+    },
+    {
+      "check": "R5-known-D2",
+      "pass": true
+    },
+    {
+      "check": "R5-known-D3",
+      "pass": true
+    },
+    {
+      "check": "R5-known-D4",
+      "pass": true
+    },
+    {
+      "check": "R5-known-D5",
+      "pass": true
+    },
+    {
+      "check": "R5-known-D6",
+      "pass": true
+    },
+    {
+      "check": "E1-actual-consumer-initial",
+      "pass": true
+    },
+    {
+      "check": "E1-duplicate-selection",
+      "pass": true
+    },
+    {
+      "check": "E1-result-accepted-duplicate",
+      "pass": true
+    },
+    {
+      "check": "RV5-03-diagnostic",
+      "pass": true
+    },
+    {
+      "check": "E1-old-authority-revoked",
+      "pass": true
+    },
+    {
+      "check": "E1-no-choice-while-paused",
+      "pass": true
+    },
+    {
+      "check": "RV5-03-recovery-candidates-only",
+      "pass": true
+    },
+    {
+      "check": "RV5-01-recompute",
+      "pass": true
+    },
+    {
+      "check": "E1-confirmed-scanner",
+      "pass": true
+    },
+    {
+      "check": "E1-device-rejected",
+      "pass": true
+    },
+    {
+      "check": "E1-contradictory-priority-rejected",
+      "pass": true
+    },
+    {
+      "check": "E1-late-result",
+      "pass": true
+    },
+    {
+      "check": "E1-reuse-existing-device",
+      "pass": true
+    },
+    {
+      "check": "RV5-02-prelexical-model",
+      "pass": true
+    },
+    {
+      "check": "E2-goal-evidence",
+      "pass": true
+    },
+    {
+      "check": "E2-no-auto-confirm",
+      "pass": true
+    },
+    {
+      "check": "E2-phone-first",
+      "pass": true
+    },
+    {
+      "check": "E2-self-service",
+      "pass": true
+    },
+    {
+      "check": "non-document-boundary",
+      "pass": true
+    },
+    {
+      "check": "other-no-shopping",
+      "pass": true
+    },
+    {
+      "check": "decline-no-facts-clarify",
+      "pass": true
+    },
+    {
+      "check": "decline-defer",
+      "pass": true
+    },
+    {
+      "check": "conflict-not-confirmed",
+      "pass": true
+    },
+    {
+      "check": "conflict-suspends-fact",
+      "pass": true
+    },
+    {
+      "check": "conflict-clarified",
+      "pass": true
+    },
+    {
+      "check": "consumer-first-result",
+      "pass": true
+    },
+    {
+      "check": "consumer-category-invalidates",
+      "pass": true
+    },
+    {
+      "check": "consumer-new-result-visible",
+      "pass": true
+    },
+    {
+      "check": "consumer-new-duplicate",
+      "pass": true
+    },
+    {
+      "check": "consumer-withdraw",
+      "pass": true
+    },
+    {
+      "check": "consumer-withdraw-late-rejected",
+      "pass": true
+    }
+  ],
+  "pass": 40,
+  "total": 40
+}

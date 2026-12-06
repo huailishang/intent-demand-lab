@@ -1,0 +1,319 @@
+[
+  {
+    "mode": "manual_replay_of_chat_authored_candidate",
+    "request": {
+      "text": "家里每到月底都要把票据留电子档，不用发给别人，想研究个省事的设备",
+      "task_id": "10f891cbad9341d7860e3568ff598d90",
+      "revision": 1,
+      "turn": 1,
+      "facts": {},
+      "sources": {},
+      "question": null,
+      "domain": null,
+      "goal": null,
+      "pending_unknowns": {},
+      "action_options": {
+        "defer": [
+          null
+        ]
+      },
+      "action_binding": "d6f87772c3244b3a9f0ec48bcb50e417"
+    },
+    "response": {
+      "task_id": "10f891cbad9341d7860e3568ff598d90",
+      "revision": 1,
+      "turn": 1,
+      "units": [
+        {
+          "quote": "家里每到月底都要把票据留电子档",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "household_scanning_recurs",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "不用发给别人",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "delivery_required",
+              "value": false
+            }
+          ]
+        },
+        {
+          "quote": "想研究个省事的设备",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "priority",
+              "value": "research_home_workflow"
+            }
+          ]
+        }
+      ],
+      "intent": {
+        "domain": "document",
+        "goal_quote": "家里每到月底都要把票据留电子档",
+        "needs": [
+          {
+            "key": "recurring",
+            "quote": "家里每到月底都要把票据留电子档"
+          }
+        ],
+        "clarify": []
+      }
+    }
+  },
+  {
+    "mode": "manual_replay_of_chat_authored_candidate",
+    "request": {
+      "text": "那先看看设备怎么选吧",
+      "task_id": "10f891cbad9341d7860e3568ff598d90",
+      "revision": 2,
+      "turn": 3,
+      "facts": {
+        "household_scanning_recurs": true,
+        "delivery_required": false
+      },
+      "sources": {
+        "household_scanning_recurs": {
+          "quote": "家里每到月底都要把票据留电子档",
+          "source": "本人明确确认",
+          "turn": 2
+        },
+        "delivery_required": {
+          "quote": "不用发给别人",
+          "source": "本人明确确认",
+          "turn": 2
+        },
+        "priority": {
+          "quote": "想研究个省事的设备",
+          "source": "本人明确确认",
+          "turn": 2
+        }
+      },
+      "question": null,
+      "domain": "document",
+      "goal": "家里每到月底都要把票据留电子档",
+      "pending_unknowns": {},
+      "action_options": {
+        "defer": [
+          null
+        ],
+        "need": [
+          "recurring",
+          null
+        ],
+        "priority": [
+          "avoid_device_purchase",
+          "try_this_batch",
+          "research_home_workflow",
+          "budget",
+          null
+        ],
+        "choose": [
+          "phone",
+          "store",
+          "existing_scanner",
+          "device"
+        ]
+      },
+      "action_binding": "a4d7b9196eac9f03dbc3c452787b74af5b978829e9329847be7f202449e5c1ff"
+    },
+    "response": {
+      "task_id": "10f891cbad9341d7860e3568ff598d90",
+      "revision": 2,
+      "turn": 3,
+      "units": [],
+      "action": {
+        "kind": "choose",
+        "key": "device",
+        "quote": "那先看看设备怎么选吧",
+        "binding": "a4d7b9196eac9f03dbc3c452787b74af5b978829e9329847be7f202449e5c1ff"
+      }
+    }
+  },
+  {
+    "mode": "manual_replay_of_chat_authored_candidate",
+    "request": {
+      "text": "先别看新机器了，家里旧扫描仪能用，我也接受它输出的文件",
+      "task_id": "10f891cbad9341d7860e3568ff598d90",
+      "revision": 2,
+      "turn": 7,
+      "facts": {
+        "household_scanning_recurs": true,
+        "delivery_required": false
+      },
+      "sources": {
+        "household_scanning_recurs": {
+          "quote": "家里每到月底都要把票据留电子档",
+          "source": "本人明确确认",
+          "turn": 2
+        },
+        "delivery_required": {
+          "quote": "不用发给别人",
+          "source": "本人明确确认",
+          "turn": 2
+        },
+        "priority": {
+          "quote": "想研究个省事的设备",
+          "source": "本人明确确认",
+          "turn": 2
+        }
+      },
+      "question": null,
+      "domain": "document",
+      "goal": "家里每到月底都要把票据留电子档",
+      "pending_unknowns": {},
+      "action_options": {
+        "defer": [
+          null
+        ],
+        "need": [
+          "recurring",
+          null
+        ],
+        "priority": [
+          "avoid_device_purchase",
+          "try_this_batch",
+          "research_home_workflow",
+          "budget",
+          null
+        ],
+        "choose": [
+          "phone",
+          "store",
+          "existing_scanner",
+          "device"
+        ]
+      },
+      "action_binding": "7837d37932a88ad34aa49cff85ff35cd35037c98a0f6e61a60496954a9fbe4f1"
+    },
+    "response": {
+      "task_id": "10f891cbad9341d7860e3568ff598d90",
+      "revision": 2,
+      "turn": 7,
+      "units": [
+        {
+          "quote": "先别看新机器了",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "research_declined",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "家里旧扫描仪能用",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "existing_scanner_available",
+              "value": true
+            }
+          ]
+        },
+        {
+          "quote": "我也接受它输出的文件",
+          "status": "understood",
+          "candidates": [
+            {
+              "field": "existing_scanner_accepted",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "intent": {
+        "domain": "document",
+        "goal_quote": null,
+        "needs": [],
+        "clarify": []
+      }
+    }
+  },
+  {
+    "mode": "manual_replay_of_chat_authored_candidate",
+    "request": {
+      "text": "选择 已有扫描仪",
+      "task_id": "10f891cbad9341d7860e3568ff598d90",
+      "revision": 3,
+      "turn": 9,
+      "facts": {
+        "household_scanning_recurs": true,
+        "delivery_required": false,
+        "existing_scanner_available": true,
+        "existing_scanner_accepted": true
+      },
+      "sources": {
+        "household_scanning_recurs": {
+          "quote": "家里每到月底都要把票据留电子档",
+          "source": "本人明确确认",
+          "turn": 2
+        },
+        "delivery_required": {
+          "quote": "不用发给别人",
+          "source": "本人明确确认",
+          "turn": 2
+        },
+        "research_declined": {
+          "quote": "先别看新机器了",
+          "source": "本人明确确认",
+          "turn": 8
+        },
+        "existing_scanner_available": {
+          "quote": "家里旧扫描仪能用",
+          "source": "本人明确确认",
+          "turn": 8
+        },
+        "existing_scanner_accepted": {
+          "quote": "我也接受它输出的文件",
+          "source": "本人明确确认",
+          "turn": 8
+        }
+      },
+      "question": null,
+      "domain": "document",
+      "goal": "家里每到月底都要把票据留电子档",
+      "pending_unknowns": {},
+      "action_options": {
+        "defer": [
+          null
+        ],
+        "need": [
+          "recurring",
+          null
+        ],
+        "priority": [
+          "avoid_device_purchase",
+          "try_this_batch",
+          "budget",
+          null
+        ],
+        "choose": [
+          "phone",
+          "store",
+          "existing_scanner"
+        ]
+      },
+      "action_binding": "3c0a0cb5895691c5369cd3279a8291f1a1d781a385109de74b2fdea3adde6593"
+    },
+    "response": {
+      "task_id": "10f891cbad9341d7860e3568ff598d90",
+      "revision": 3,
+      "turn": 9,
+      "units": [],
+      "action": {
+        "kind": "choose",
+        "key": "existing_scanner",
+        "quote": "选择 已有扫描仪",
+        "binding": "3c0a0cb5895691c5369cd3279a8291f1a1d781a385109de74b2fdea3adde6593"
+      }
+    }
+  }
+]

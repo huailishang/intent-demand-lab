@@ -12,6 +12,7 @@ from .context import TaskContext
 from .handoff import SelectionSession, RESEARCH_FIELDS
 from .needs import propose_needs
 from .priority import PRIORITIES, rank_needs
+from .semantic import review_rule_units, validate_model_units, validate_intent, validate_action
 
 PACKAGE = Path(__file__).resolve().parents[1] / "handoffs/INTENT-R4-NATURAL-DIALOGUE-20261203"
 SHOP_SOURCE = PACKAGE / "isolated-shopping/handoffs/PRINTER-RESEARCH-ENTRY-PROTOTYPE-20261128/prototype.py"
@@ -96,7 +97,7 @@ def load_entry():
     return mod.Entry
 
 class Dialogue:
-    def __init__(self, *, enable_shopping=False):
+    def __init__(self, *, enable_shopping=False, synthetic_understander=None, bound_model_understander=None, chat_model_understander=None):
         self.enable_shopping=enable_shopping
         self.session=SelectionSession(TaskContext(uuid4().hex,1,""))
         self.entry=None
@@ -119,33 +120,159 @@ class Dialogue:
         self.generic_priority=None
         self.saved_result=None
         self.demo_notice=None
+        self.semantic_history=[]
+        if sum(x is not None for x in (synthetic_understander,bound_model_understander,chat_model_understander))>1:
+            raise ValueError('only one understander is permitted')
+        self.synthetic_understander=synthetic_understander
+        self.bound_model_understander=bound_model_understander
+        self.chat_model_understander=chat_model_understander
+        self.model_intent=None
+        self.model_goal=None
+        self.unresolved_inputs={}
+        self.last_failed_input=None
+        self.retired_preferences=[]
+        self.pending_action=None
+        self.action_history=[]
     def invalidate(self):
+        self.pending_action=None
         self.session.withdraw()
         self.comparison=None;self.route=None;self.selected=None;self.next_step=None
         if self.entry is not None:self.entry.view()
-    def say(self,text):
+    def _action_options(self):
+        options={"defer":[None]}
+        if self.domain!="document" or self.pending or "unparsed" in self.unknown:return options
+        ctx=self.session.context
+        options["need"]=[n.key for n in propose_needs(ctx)]+[None]
+        options["priority"]=[k for k in PRIORITIES if k!="research_home_workflow" or not self.research_declined]+[None]
+        comp=self.comparison
+        if comp and comp.need.confirmation=="confirmed" and comp.context==ctx:
+            options["choose"]=[d.key for d in comp.directions if d.status!="conflict"
+                and (d.key!="device" or (self.enable_shopping and not self.research_declined))]
+        return options
+    def _event_binding(self):
+        event=self.session.current_event()
+        return event["digest"] if event else None
+    def _propose_action(self,request,response,mode):
+        a=validate_action(request,response)
+        self.show()
+        options=self._action_options()
+        if a["kind"] not in options or a["key"] not in options[a["kind"]]:
+            raise ValueError("action outside current options")
+        self.pending_action={**a,"task_id":self.session.context.task_id,
+            "revision":self.session.context.revision,"turn":request["turn"],
+            "current_binding":self._event_binding(),"mode":mode}
+        self.action_history.append({"event":"proposed","candidate":self.pending_action.copy()})
+        return self.show()
+    def confirm_action(self):
+        a=self.pending_action
+        if not a:raise ValueError("没有待确认的操作。")
+        self.pending_action=None
+        options=self._action_options()
+        if (a["task_id"]!=self.session.context.task_id or a["revision"]!=self.session.context.revision
+            or a["current_binding"]!=self._event_binding() or a["kind"] not in options or a["key"] not in options[a["kind"]]):
+            raise ValueError("操作已过期或不再适用，请重新选择。")
+        self.action_history.append({"event":"explicit_user_confirmation","candidate":a,"turn":self.turn_number})
+        if a["kind"]=="choose":return self.choose(a["key"])
+        if a["kind"]=="need":return self.set_need(a["key"])
+        if a["kind"]=="priority":return self.set_priority(a["key"])
+        return self.choose("defer")
+    def _record_unresolved(self,text,quotes,question,revision,retry_key=None):
+        # An explicit retry replaces only the original unresolved turn, not
+        # another identical short answer in a different question context.
+        key=self.turn_number if retry_key is None else retry_key
+        if quotes:
+            self.unresolved_inputs[key]={"text":text,"quotes":list(quotes),"question":question,"revision":revision}
+        else:
+            self.unresolved_inputs.pop(key,None)
+        self.last_failed_input=next(reversed(self.unresolved_inputs),None)
+        if self.unresolved_inputs:
+            self.unknown["unparsed"]="；".join(q for item in self.unresolved_inputs.values() for q in item["quotes"])
+        else:self.unknown.pop("unparsed",None)
+    def say(self,text,*,retry_key=None):
         if not isinstance(text,str) or not text.strip() or len(text)>2000:
             raise ValueError("请用不超过2000字的原话描述。")
         text=text.strip()
-        self.invalidate()
-        if not self.statement:
-            self.statement=text
-            self.domain="document" if SCAN.search(text) else ("undetermined" if PRINT.search(text) else "other")
-        elif self.domain=="undetermined":
-            if SCAN.search(text):self.domain="document"
-            elif re.search(r"打(?:印|出).*纸|纸上|电子.*打印",text):self.domain="other"
-        if self.domain!="document":
-            if self.statement!=text:self.statement += "；"+text
-            if re.match(r"优先|最重要的是|先把",text):self.generic_priority=text
+        if text in ("你好","谢谢","好的","明白了"):
             return self.show()
-        fresh=parse(text,self.question_field)
-        if fresh:
-            # Latest explicit correction replaces the same pending field, not other candidates.
-            self.pending=tuple({**{p.field:p for p in self.pending},**{p.field:p for p in fresh}}.values())
+        options=self._action_options()
+        action_binding=self._event_binding() or uuid4().hex
+        self.invalidate()
+        prior_domain=self.domain
+        if not self.statement:self.statement=text
+        ctx=self.session.context
+        question=self.question_field
+        if retry_key is not None:
+            original=self.unresolved_inputs[retry_key]
+            if original["text"]!=text:raise ValueError("重试原话不匹配。")
+            if original["question"] and original["revision"]!=ctx.revision:
+                raise ValueError("原澄清所依据的事实版本已改变；请重述完整当前条件。")
+            question=original["question"]
+        adapter=self.bound_model_understander or self.chat_model_understander or self.synthetic_understander
+        diagnostic=None
+        if adapter is None:
+            # Only the no-model fallback uses lexical routing.
+            if self.domain in (None,"undetermined"):
+                if SCAN.search(text):self.domain="document"
+                elif self.domain is None:self.domain="undetermined" if PRINT.search(text) else "other"
+                elif re.search(r"打(?:印|出).*纸|纸上|电子.*打印",text):self.domain="other"
+            if self.domain!="document":
+                if self.statement!=text:self.statement += "；"+text
+                if re.match(r"优先|最重要的是|先把",text):self.generic_priority=text
+                return self.show()
+            fresh=parse(text,question)
+            units=review_rule_units(text,question,parse,RULES,PREFERENCE)
+            mode="bounded_offline_rule"
         else:
-            self.unknown["unparsed"]=text
+            # Model sees the user's goal before any lexical domain decision.
+            mode=("bound_model_candidate" if self.bound_model_understander is not None else
+                  "chat_model_manual" if self.chat_model_understander is not None else "synthetic_adapter")
+            request={"text":text,"task_id":ctx.task_id,"revision":ctx.revision,
+                     "turn":self.turn_number,"facts":ctx.confirmed_facts() if prior_domain=="document" else {},
+                     "sources":self.sources.copy() if prior_domain=="document" else {},
+                     "question":question,"domain":prior_domain,"goal":self.model_goal,
+                     "pending_unknowns":self.unknown.copy(),"action_options":options,
+                     "action_binding":action_binding}
+            try:
+                response=adapter(request)
+                if isinstance(response,dict) and "action" in response:
+                    return self._propose_action(request,response,mode)
+                units,raw=validate_model_units(request,response,LABELS,RULES,PRIORITIES)
+                meta=validate_intent(request,response,raw,LABELS)
+                proposed=meta["domain"]
+                if meta["legacy"] and proposed=="unknown" and prior_domain=="document":proposed="document"
+                if prior_domain=="document" and proposed!="document":
+                    raise ValueError("domain change requires explicit restatement")
+                self.model_intent=meta
+                if meta["goal_quote"] is not None:self.model_goal=meta["goal_quote"]
+                self.domain="undetermined" if proposed=="unknown" else proposed
+                units=[{**u,"source":mode+" candidate"} for u in units]
+                fresh=tuple(Proposal(**p) for p in raw)
+                if self.domain!="document":
+                    self.pending=()
+                    if self.statement!=text:self.statement += "；"+text
+                    self.semantic_history.append({"turn":self.turn_number,"revision":ctx.revision,"mode":mode,"units":units,"intent":meta})
+                    self._record_unresolved(text,[],question,ctx.revision,retry_key)
+                    return self.show()
+            except Exception as exc:
+                # Safe static error codes, not arbitrary provider exception payloads.
+                known=("missing or nonliteral source span","missing source tail","duplicate model JSON field","invalid candidate envelope","candidate binding mismatch","invalid candidate units","invalid semantic item","empty semantic quote","invalid adapter response","stale adapter response","invalid units","invalid unit","invalid span","uncovered content","uncovered tail","invalid status","empty candidate","unexpected candidate","invalid candidate","unknown field","invalid field value","invalid intent metadata","invalid goal evidence","invalid intent proposals","invalid clarification field","out of scope document fields","invalid need candidate","invalid need evidence","need candidate lacks evidence","domain change requires explicit restatement","invalid action envelope","stale action response","mixed action and facts","invalid action candidate","invalid action evidence","stale action binding","action outside current options")
+                msg=str(exc) if type(exc) is ValueError else ""
+                diagnostic=msg if msg in known else ("timeout" if isinstance(exc,TimeoutError) else "candidate_unavailable_or_invalid")
+                units=[{"quote":text,"status":"unresolved","fields":[],"impact":"unknown","source":mode+"_failed"}]
+                fresh=()
+                self.pending=()
+                self.model_intent=None
+                self.domain="document" if prior_domain=="document" else "undetermined"
+        self.semantic_history.append({"turn":self.turn_number,"revision":ctx.revision,"mode":mode,"units":units,
+                                      "intent":self.model_intent,"diagnostic":diagnostic,
+                                      "prior_facts":ctx.confirmed_facts(),"prior_sources":self.sources.copy()})
+        unresolved=[u["quote"] for u in units if u["status"]=="unresolved"]
+        self._record_unresolved(text,unresolved,question,ctx.revision,retry_key)
+        if fresh:
+            self.pending=tuple({**{p.field:p for p in self.pending},**{p.field:p for p in fresh}}.values())
         return self.show()
     def confirm(self):
+        if self.pending_action is not None:return self.confirm_action()
         if not self.pending:raise ValueError("没有待确认候选。")
         changes={}
         for p in self.pending:
@@ -159,6 +286,10 @@ class Dialogue:
                 self.unknown.pop(p.field,None)
             else:
                 self.sources.pop(p.field,None);self.unknown[p.field]=p.quote
+        if self.research_declined and self.priority=="research_home_workflow":
+            self.retired_preferences.append({"priority":self.priority,"source":self.sources.pop("priority",None),
+                                             "reason":"research_declined","turn":self.turn_number})
+            self.priority=None
         self.session.revise(replace(self.session.context,revision=self.session.context.revision+1,statement=self.statement,**changes))
         self.pending=()
         if self.need not in {n.key for n in propose_needs(self.session.context)}:self.need=None
@@ -167,15 +298,16 @@ class Dialogue:
         self.pending=();self.invalidate();return self.show()
     def keep_confirmed(self):
         # Explicit abandonment of an unparsed correction; not inferred by the parser.
-        self.unknown.pop("unparsed",None);self.invalidate();return self.show()
+        self.unknown.pop("unparsed",None);self.unresolved_inputs.clear();self.last_failed_input=None;self.invalidate();return self.show()
     def set_need(self,key):
-        if self.domain!="document" or self.pending:raise ValueError("先核对当前需求及候选事实。")
+        if self.domain!="document" or self.pending or "unparsed" in self.unknown:raise ValueError("先核对当前需求及未理解的修订。")
         if key is not None and key not in rank_needs(self.session.context):raise ValueError("不是当前候选需求。")
         self.invalidate();self.need=key
         return self.show()
     def set_priority(self,key):
-        if self.domain!="document" or self.pending:raise ValueError("先核对当前需求及候选事实。")
+        if self.domain!="document" or self.pending or "unparsed" in self.unknown:raise ValueError("先核对当前需求及未理解的修订。")
         if key is not None and key not in PRIORITIES:raise ValueError("不是当前优先项。")
+        if key=="research_home_workflow" and self.research_declined:raise ValueError("本人已拒绝设备研究；先明确更正该限制。")
         self.invalidate();self.priority=key
         self.sources["priority"]={"quote":PRIORITIES.get(key,"并列"),"source":"本人明确选择","turn":self.turn_number}
         return self.show()
@@ -201,11 +333,36 @@ class Dialogue:
         if self.question_field:return ["请确认："+LABELS[self.question_field]+"吗？（影响候选解法或需求是否成立）"]
         return []
     def show(self):
+        v=self._show()
+        v["pending_action"]=self.pending_action.copy() if self.pending_action else None
+        if self.pending_action:
+            v["questions"]=[]
+            if v.get("research_preview"):v["research_preview"]["enabled"]=False
+        return v
+    def _show(self):
+        diagnostic=self.semantic_history[-1].get("diagnostic") if self.semantic_history else None
         if self.domain!="document":
-            return {"domain":self.domain,"goal_candidate":self.statement,"priority_candidate":self.generic_priority,
-                "confirmation":"待本人确认","questions":["是要将纸件转成电子文件，还是把电子文件打印出来？"] if self.domain=="undetermined" else ["最希望达成什么结果，哪个限制最重要？"],
+            questions=["是要将纸件转成电子文件，还是把电子文件打印出来？"] if self.domain=="undetermined" else ["最希望达成什么结果，哪个限制最重要？"]
+            if "unparsed" in self.unknown:questions=["本轮理解未完成；可输入「重试理解」重新理解同一原话，或「重述」。"]
+            return {"domain":self.domain,"goal_candidate":self.model_goal or self.statement,"priority_candidate":self.generic_priority,
+                "intent_candidate":self.model_intent,"diagnostic":diagnostic,"unknown":self.unknown.copy(),"original":self.statement,
+                "confirmation":"待本人确认","questions":questions,
                 "route":self.route,"scope":"none","note":"目前完整离线决策只支持纸件数字化；其他场景仅保留原话/优先候选，不购物或套用扫描字段。"}
-        ctx=self.session.context;needs=propose_needs(ctx)
+        ctx=self.session.context
+        if "unparsed" in self.unknown:
+            self.comparison=None
+            self.question_field=None
+            return {"domain":"document","original":self.statement,"facts":{},"sources":{},
+                    "suspended_facts":ctx.confirmed_facts(),"suspended_sources":self.sources.copy(),
+                    "semantic_units":self.semantic_history[-1]["units"] if self.semantic_history else [],
+                    "unknown":self.unknown.copy(),"proposals":[asdict(p) for p in self.pending],
+                    "needs":[],"need":None,"priority":None,"research_declined":self.research_declined,
+                    "intent_candidate":self.model_intent,"diagnostic":diagnostic,
+                    "questions":["有未理解的修订，已暂停决策。可输入「重试理解」重试原话，明确放弃修订（保留已确认），或输入「重述」。"],
+                    "directions":[],"first":[],"explanation":"未决修订可能影响旧事实，暂不排序。",
+                    "research_preview":{"scope":"read_only_product_research","enabled":False,"confirmed_context":{},"category":None,"not_authorized":["购物研究","付款及交易"]},
+                    "route":self.route,"next_step":self.next_step,"shopping":self.entry.view() if self.entry is not None else None,"demo_notice":self.demo_notice}
+        needs=propose_needs(ctx)
         if self.need is None and len(needs)==1:self.need=needs[0].key
         self.question_field=None
         if not self.pending and not self.route and self.need and self.comparison is None:
@@ -216,13 +373,18 @@ class Dialogue:
         if self.research_declined:
             for d in directions:
                 if d["key"]=="device":d.update(status="conflict",reason="本人不考虑设备研究或该限制尚待核。")
+        explanation=comp.explanation if comp else ""
+        if self.research_declined and comp:
+            explanation="本人已拒绝设备研究；长期需求仍可保留。"+("先比较已确认可用的非购买方向；" if any(d["status"]=="available" and d["action_kind"]!="research" for d in directions) else "尚无已确认可行的非购买方向，先核实条件或暂缓。")+("保留本人当前优先标准。" if self.priority is not None else "尚无新的本人优先标准，可用方向保留并列。")
         return {"domain":"document","original":self.statement,"facts":ctx.confirmed_facts(),"sources":self.sources.copy(),
+                "intent_candidate":self.model_intent,"diagnostic":diagnostic,"retired_preferences":self.retired_preferences.copy(),
                 "unknown":self.unknown.copy(),"proposals":[asdict(p) for p in self.pending],
+                "semantic_units":self.semantic_history[-1]["units"] if self.semantic_history else [],
                 "needs":[asdict(n) for n in needs],"need":self.need,"priority":self.priority,
                 "research_declined":self.research_declined,"questions":questions[:2],"directions":directions,
                 "first":[k for k in comp.first if k!="device" or not self.research_declined] if comp else [],
-                "explanation":comp.explanation if comp else "",
-                "research_preview":{"scope":"read_only_product_research","enabled":self.enable_shopping and not self.research_declined,
+                "explanation":explanation,
+                "research_preview":{"scope":"read_only_product_research","enabled":self.enable_shopping and not self.research_declined and not self.pending,
                      "confirmed_context":{k:v for k,v in ctx.confirmed_facts().items() if k in RESEARCH_FIELDS},
                      "category":None,"not_authorized":["真实商品检索","购买建议批准","付款及交易"]},
                 "route":self.route,"next_step":self.next_step,
@@ -230,7 +392,7 @@ class Dialogue:
     def choose(self,key):
         if key=="defer":
             self.pending=();self.invalidate();self.route="deferred";self.next_step="保留当前确认的事实；没有购物授权。";return self.show()
-        if self.pending or self.domain!="document" or "unparsed" in self.unknown:raise ValueError("先核对候选事实和未理解的修改。")
+        if self.pending or self.pending_action or self.domain!="document" or "unparsed" in self.unknown:raise ValueError("先核对候选事实和未理解的修改。")
         if self.comparison is None:raise ValueError("先明确本轮要解决的需求。")
         if self.comparison.need.confirmation!="confirmed":raise ValueError("先确认候选需求是否成立。")
         if key=="device" and (not self.enable_shopping or self.research_declined):raise ValueError("购物门禁未启用或本人不考虑研究。")
@@ -254,12 +416,34 @@ class Dialogue:
         self.turn_number+=1;self.demo_notice=None
         text=text.strip()
         if text=="确认":return self.confirm()
+        if self.pending_action and text not in ("你好","谢谢","好的","明白了"):
+            self.pending_action=None
         if text=="取消":return self.cancel()
         if text=="保留已确认":return self.keep_confirmed()
+        if text=="重试理解":
+            if self.last_failed_input is None:raise ValueError("没有待重试的原话。")
+            key=self.last_failed_input
+            return self.say(self.unresolved_inputs[key]["text"],retry_key=key)
+        if text=="重述":
+            self.invalidate()
+            ctx=self.session.context
+            self.session.revise(TaskContext(ctx.task_id,ctx.revision+1,""))
+            self.statement="";self.domain=None;self.pending=();self.sources={};self.unknown={}
+            self.question_field=None;self.need=None;self.priority=None;self.research_declined=False
+            self.generic_priority=None;self.model_intent=None;self.model_goal=None
+            self.unresolved_inputs.clear();self.last_failed_input=None;self.retired_preferences=[]
+            return self.show()
         if text in ("暂缓","都不要","撤回"):return self.choose("defer")
-        if text.startswith("需求 "):return self.set_need({"本次":"delivery","长期":"recurring","并列":None}[text[3:]])
-        if text.startswith("优先 "):return self.set_priority({"现有工具":"avoid_device_purchase","本批":"try_this_batch","长期研究":"research_home_workflow","预算":"budget","并列":None}[text[3:]])
-        if text.startswith("选择 "):return self.choose({v:k for k,v in DIRECTION_LABELS.items()}[text[3:]])
+        for prefix,mapping,handler in (
+            ("需求 ",{"本次":"delivery","长期":"recurring","并列":None},self.set_need),
+            ("优先 ",{"现有工具":"avoid_device_purchase","本批":"try_this_batch","长期研究":"research_home_workflow","预算":"budget","并列":None},self.set_priority),
+            ("选择 ",{v:k for k,v in DIRECTION_LABELS.items()},self.choose)):
+            if text.startswith(prefix):
+                label=text[len(prefix):].strip()
+                if label in mapping:return handler(mapping[label])
+                if any(x is not None for x in (self.chat_model_understander,self.bound_model_understander,self.synthetic_understander)):
+                    return self.say(text)
+                raise ValueError("没有识别出这个选项。请从当前展示的方向或需求中选择，或补充说明。")
         if text=="暂存演示结果":
             self.saved_result=self._demo_result();self.demo_notice="已暂存合成结果，尚未送达。";return self.show()
         if text in ("演示结果","送达旧演示结果"):
@@ -312,16 +496,31 @@ def human_text(v):
             lines.append("输入「购物答复 内容」；可换品类、更正用途、更正预算。")
             if s["research_result"]:lines.append(s["research_result"]["synthetic_research"])
             if v["demo_notice"]:lines.append("演示结果："+v["demo_notice"])
+    if v.get("pending_action"):
+        a=v["pending_action"]
+        label=({"choose":DIRECTION_LABELS,"need":{"delivery":"本次","recurring":"长期",None:"并列"},
+                "priority":{**PRIORITIES,None:"并列"},"defer":{None:"暂缓或撤回"}}[a["kind"]]).get(a["key"],"")
+        lines.append("待本人确认的操作："+label+"；依据："+a["quote"]+"。输入「确认」才执行，或「取消」。")
+    if v.get("diagnostic"):lines.append("理解诊断："+v["diagnostic"])
+    if v.get("intent_candidate") and v["intent_candidate"].get("goal_quote"):
+        lines.append("模型目标候选（待本人核对）："+v["intent_candidate"]["goal_quote"])
     for q in v.get("questions",[]):lines.append("需要澄清："+q)
     return "\n".join(lines)
 
 def main():
     import argparse
-    parser=argparse.ArgumentParser(description="R4 离线中文交互，非通用模型理解；无真实交易")
+    parser=argparse.ArgumentParser(description="R6 中文交互；默认保守规则，显式手工模型模式；无真实交易")
     parser.add_argument("--isolated-shopping",action="store_true",help="仅启用已通过本地门禁的隔离研究")
     parser.add_argument("--json",action="store_true",help="仅供实验复核的结构化输出")
+    parser.add_argument("--chat-manual",action="store_true",help="由独立会话模型操作员传递候选；非自动调用，不输入私人信息")
     args=parser.parse_args()
-    d=Dialogue(enable_shopping=args.isolated_shopping)
+    def manual(request):
+        from .model_bridge import R7_SYSTEM,decode
+        print("=== 模型操作员区：仅合成文印，复制提示和请求给当前会话模型；不由普通用户填结构体 ===")
+        print(R7_SYSTEM)
+        print(json.dumps(request,ensure_ascii=False))
+        return decode(request,input("模型操作员候选JSON> "))
+    d=Dialogue(enable_shopping=args.isolated_shopping,chat_model_understander=manual if args.chat_manual else None)
     print("请直接输入想解决的问题。需求 本次/长期/并列；优先 现有工具/本批/长期研究/预算/并列；选择 手机/扫描仪/门店/研究设备；暂缓/撤回；退出。输入不会保存。")
     while True:
         try: text=input("你> ")

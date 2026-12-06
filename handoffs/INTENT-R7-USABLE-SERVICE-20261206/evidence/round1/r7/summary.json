@@ -1,0 +1,106 @@
+{
+  "mode": "CHAT_MODEL_MANUAL",
+  "known_only": true,
+  "automatic_model": false,
+  "api_calls": 0,
+  "checks": [
+    {
+      "check": "F1-natural-action-unconfirmed",
+      "pass": true
+    },
+    {
+      "check": "F1-natural-action-confirmed",
+      "pass": true
+    },
+    {
+      "check": "F2-no-research-before-confirm",
+      "pass": true
+    },
+    {
+      "check": "F2-confirmed-research-consumed",
+      "pass": true
+    },
+    {
+      "check": "F2-selection-idempotent",
+      "pass": true
+    },
+    {
+      "check": "F2-result-and-duplicate",
+      "pass": true
+    },
+    {
+      "check": "F2-revision-revokes",
+      "pass": true
+    },
+    {
+      "check": "F2-recomputed-scanner",
+      "pass": true
+    },
+    {
+      "check": "F2-late-rejected",
+      "pass": true
+    },
+    {
+      "check": "F2-denied-device",
+      "pass": true
+    },
+    {
+      "check": "RV6-01-exact-natural-expression",
+      "pass": true
+    },
+    {
+      "check": "F2-final-self-service",
+      "pass": true
+    },
+    {
+      "check": "natural-need-proposal",
+      "pass": true
+    },
+    {
+      "check": "natural-need-confirm",
+      "pass": true
+    },
+    {
+      "check": "natural-priority-proposal",
+      "pass": true
+    },
+    {
+      "check": "natural-priority-confirm",
+      "pass": true
+    },
+    {
+      "check": "natural-selection",
+      "pass": true
+    },
+    {
+      "check": "natural-defer-proposal",
+      "pass": true
+    },
+    {
+      "check": "natural-defer-confirm",
+      "pass": true
+    },
+    {
+      "check": "ambiguous-no-implicit-selection",
+      "pass": true
+    },
+    {
+      "check": "ambiguity-confirm-rejected",
+      "pass": true
+    },
+    {
+      "check": "offline-friendly-选择 已有扫描仪",
+      "pass": true
+    },
+    {
+      "check": "offline-friendly-优先 随便",
+      "pass": true
+    },
+    {
+      "check": "offline-friendly-需求 别的事情",
+      "pass": true
+    }
+  ],
+  "pass": 24,
+  "total": 24
+}

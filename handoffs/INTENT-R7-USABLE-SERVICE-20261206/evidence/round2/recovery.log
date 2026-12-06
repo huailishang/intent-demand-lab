@@ -1,0 +1,9 @@
+test_changed_fact_revision_requires_restate_for_short_answer (__main__.Recovery.test_changed_fact_revision_requires_restate_for_short_answer) ... ok
+test_invalid_intent_metadata_fails_closed (__main__.Recovery.test_invalid_intent_metadata_fails_closed) ... ok
+test_repeat_does_not_clear_other_unresolved_turn (__main__.Recovery.test_repeat_does_not_clear_other_unresolved_turn) ... ok
+test_short_answer_retry_preserves_original_question (__main__.Recovery.test_short_answer_retry_preserves_original_question) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.013s
+
+OK

@@ -1,0 +1,61 @@
+{
+  "command": [
+    "D:\\SoftWare\\Anaconda\\workspace\\.conda\\envs\\agent\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-u",
+    "-m",
+    "intent_demand.service",
+    "--operator-dir",
+    "C:\\Users\\HUAILI~1\\AppData\\Local\\Temp\\intent-r7-probe-u7nlzupv\\operator",
+    "--timeout",
+    "20"
+  ],
+  "checks": [
+    {
+      "check": "facts-await-confirm",
+      "pass": true
+    },
+    {
+      "check": "action-await-confirm",
+      "pass": true
+    },
+    {
+      "check": "confirmed-research",
+      "pass": true
+    },
+    {
+      "check": "current-result-visible",
+      "pass": true
+    },
+    {
+      "check": "revision-invalidates-result",
+      "pass": true
+    },
+    {
+      "check": "natural-choice-await-confirm",
+      "pass": true
+    },
+    {
+      "check": "self-service",
+      "pass": true
+    },
+    {
+      "check": "process-exit-zero",
+      "pass": true
+    },
+    {
+      "check": "operator-technical-fields-not-in-user-output",
+      "pass": true
+    },
+    {
+      "check": "four-manual-requests",
+      "pass": true
+    }
+  ],
+  "mode": "CHAT_MODEL_MANUAL",
+  "api_calls": 0,
+  "operator_process": "test harness replays actual prior/current chat-authored replies",
+  "real_user": false
+}
