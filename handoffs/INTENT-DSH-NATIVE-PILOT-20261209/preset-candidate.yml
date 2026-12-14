@@ -1,0 +1,16 @@
+# Candidate patch row ONLY; do not load in existing real profile.
+# Role prompt should be generated from exact R7_SYSTEM by host after review,
+# not manually duplicated in a second source. No shell/file/web/skill/subagent plugins.
+- id: intent-semantic-pilot-preset
+  name: '@deepseek-ai/dsh-agent-preset'
+  config:
+    id: intent-semantic-pilot
+    name: Intent semantic pilot
+    description: Synthetic document intent candidate only
+    plugins:
+      - id: persona
+        name: '@deepseek-ai/dsh-persona'
+        config:
+          prefix: '${R7_SYSTEM_REPLACED_BY_REVIEWED_HOST}'
+# This template is deliberately NOT a bootable approved configuration.
+# Host must materialize actual prompt, validate tools.schemas == [], verify isolation and model route.

@@ -17,6 +17,7 @@ def value(x):
     return "待核" if x is None else ("是" if x else "否") if type(x) is bool else PRIORITIES.get(x,x) if isinstance(x,str) else str(x)
 
 def user_view(v):
+    if v.get("stale_session"):return "当前任务已由其他窗口更新，旧窗口不可操作，请退出并重新打开。"
     confirmed=[n["outcome"] for n in v.get("needs",[]) if n["confirmation"]=="confirmed"]
     # Initial wording is evidence, not the current goal after a correction.
     if confirmed:
@@ -50,6 +51,12 @@ def user_view(v):
         lines.append("购物研究（隔离演示，无购买权限）："+shop["question"])
         if shop.get("research_result"):lines.append(shop["research_result"]["synthetic_research"])
         if v.get("demo_notice"):lines.append("研究回执："+v["demo_notice"])
+    elif v.get("research_feedback"):
+        feedback=v["research_feedback"]
+        reason={"NO_QUALIFIED_CANDIDATE":"无合格候选","HARD_CONSTRAINT_CONFLICT":"硬约束冲突"}.get(feedback.get("reason"),"研究暂停")
+        lines.append("研究回传："+reason+"。"+feedback["question"])
+    elif v.get("feedback_unavailable"):
+        lines.append("研究状态不可核实，已安全暂停。")
     for q in v.get("questions",[])[:2]:lines.append("需要核实："+q)
     if v.get("domain")!="document":lines.append(v.get("note",""))
     return "\n".join(lines)
@@ -57,6 +64,21 @@ def user_view(v):
 def menu(d,v):
     out=[]
     def add(label,command):out.append((label,command))
+    if v.get("stale_session"):
+        add("退出旧窗口","退出")
+        return out
+    if v.get("research_feedback"):
+        add("保持原要求并停止研究","保持原要求")
+        add("调整要求（需重新确认）","调整要求")
+        add("刷新当前研究状态","刷新")
+        add("撤回当前研究","撤回")
+        add("退出","退出")
+        return out
+    if v.get("feedback_unavailable"):
+        add("刷新当前研究状态","刷新")
+        add("撤回当前研究","撤回")
+        add("退出","退出")
+        return out
     if v.get("pending_action") or v.get("proposals"):
         add("确认这次理解/操作","确认");add("取消这次候选","取消")
     if "unparsed" in v.get("unknown",{}):
@@ -132,7 +154,10 @@ def main():
     ap.add_argument("--operator",type=Path)
     ap.add_argument("--operator-dir",type=Path)
     ap.add_argument("--timeout",type=int,default=180)
+    ap.add_argument("--vertical-db",type=Path,help="R8 local synthetic research state database")
+    ap.add_argument("--resume-task",help="恢复指定任务的待处理研究回传（仅本地合成实验）")
     a=ap.parse_args()
+    if a.resume_task and not a.vertical_db:ap.error("--resume-task requires --vertical-db")
     if a.operator:return operator(a.operator)
     if a.offline:
         cb=None;print("保守规则模式：不具备开放语言理解。")
@@ -142,15 +167,31 @@ def main():
         print("当前为人工模型协作；仅使用合成文印案例。")
         print("模型操作员协作目录："+str(folder))
         print("另开操作员窗口，不需要用户填写JSON。")
-    d=Dialogue(enable_shopping=True,chat_model_understander=cb)
+    kwargs={}
+    if a.vertical_db:
+        from .vertical import assemble
+        kwargs["session_factory"],kwargs["entry_factory"]=assemble(a.vertical_db,a.resume_task)
+    try:d=Dialogue(enable_shopping=True,chat_model_understander=cb,**kwargs)
+    except ValueError as exc:
+        print("拒绝恢复："+str(exc));return 2
+    if a.resume_task:print("正在恢复本地任务："+a.resume_task,flush=True)
+    elif a.vertical_db:print("本地实验任务 ID："+d.session.context.task_id,flush=True)
     v=d.show()
     while True:
-        print("\n"+user_view(v))
+        print("\n"+user_view(v),flush=True)
         controls=menu(d,v)
         for i,(label,_) in enumerate(controls,1):print(f"{i}. {label}")
         try:raw=input("你（直接描述或选序号）> ").strip()
         except (EOFError,KeyboardInterrupt):break
         if raw=="退出":break
+        current=d.show()
+        if (current.get("research_feedback")!=v.get("research_feedback") or
+            current.get("feedback_unavailable")!=v.get("feedback_unavailable") or
+            current.get("route")!=v.get("route") or
+            (current.get("shopping") or {}).get("active")!=(v.get("shopping") or {}).get("active")):
+            v=current
+            print("研究状态已变化，已刷新并暂停旧操作；请按最新提示选择。",flush=True)
+            continue
         if raw.isdecimal():
             i=int(raw)
             if not 1<=i<=len(controls):
@@ -164,4 +205,4 @@ def main():
             print("未执行："+str(exc));v=d.show()
     print("本次试用结束。未进行交易。")
 
-if __name__=="__main__":main()
+if __name__=="__main__":raise SystemExit(main())

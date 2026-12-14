@@ -1,0 +1,129 @@
+{
+  "task_id": "INTENT-R8-VERTICAL-HANDOFF-20261208",
+  "date": "2026-12-08",
+  "state": "FROZEN_CONDITIONAL_EXECUTOR",
+  "next_role": "Executor",
+  "scope": [
+    "P0-A",
+    "P0-B",
+    "P1"
+  ],
+  "baseline": {
+    "intent_head": "334d05ae808f5c5af274aa361c36c0ee249c6e66",
+    "shopping_head": "7e279daaa994bb956684253c32a14e02f80a72ec",
+    "payment_head": "4369fc2279f786be35013294cf6439b217f38a82",
+    "r7_manifest": "handoffs/INTENT-R7-USABLE-SERVICE-20261206/CANDIDATE.sha256",
+    "r7_count": 128
+  },
+  "frozen_files": [
+    {
+      "path": "handoffs/INTENT-R8-VERTICAL-HANDOFF-20261208/START_HERE.md",
+      "sha256": "3c2a9f28e7fc49f4af8fccc261a46f91f0815e1464535d8398e79722b377bfc2"
+    },
+    {
+      "path": "handoffs/INTENT-R8-VERTICAL-HANDOFF-20261208/CONTRACT.md",
+      "sha256": "871af6a5b4eddbcfb77afc5ce1b80e388fe381f9e00c5a2c6fd9da3743f5e4e6"
+    },
+    {
+      "path": "handoffs/INTENT-R8-VERTICAL-HANDOFF-20261208/VALIDATION_PLAN.md",
+      "sha256": "f9404c1b10d0b59ed959eec89fbee9ed68fd413f5a3d05e043fbc14d9ad2db81"
+    },
+    {
+      "path": "handoffs/INTENT-R8-VERTICAL-HANDOFF-20261208/BASELINE_REVIEW.md",
+      "sha256": "6ae9a05b7cba1d340aabebf14de7c132032d2f68bb72b7fbae7e5dbcf732bd32"
+    },
+    {
+      "path": "handoffs/INTENT-R8-VERTICAL-HANDOFF-20261208/VERIFY_FREEZE.ps1",
+      "sha256": "ddb4c54b2d79015ca5949c1a35a9aed1e4f8fe072c9af66b721c55829e3148bf"
+    },
+    {
+      "path": "handoffs/INTENT-R8-VERTICAL-HANDOFF-20261208/CURRENT-before.md",
+      "sha256": "cb3159e0cf8685610f4fe9b59034a2ba74a14967309207c79d1c98ef78c65f09"
+    },
+    {
+      "path": "handoffs/INTENT-R8-VERTICAL-HANDOFF-20261208/evidence/baseline_projection_probe.py",
+      "sha256": "162502f0fcd9f841585ea77493223466090fb785265f6699cba78a50afac76a8"
+    },
+    {
+      "path": "handoffs/INTENT-R8-VERTICAL-HANDOFF-20261208/evidence/baseline-projection.log",
+      "sha256": "f6f585d33baa9e415f1ce622a1b3bc37be62f3df6a4e0b7aeed620d62cf73df1"
+    },
+    {
+      "path": "handoffs/INTENT-R8-VERTICAL-HANDOFF-20261208/evidence/baseline-r7-known.json",
+      "sha256": "53e740ad96b12676ee1f1ab93b50548dbf0cd32e6648e130c6467827e0acf9ef"
+    },
+    {
+      "path": "handoffs/INTENT-R7-USABLE-SERVICE-20261206/CANDIDATE.sha256",
+      "sha256": "7969e518d4833f58c7c0f25690525033803e2eba00d09e8bf08ef96c693e3fa0"
+    }
+  ],
+  "references": [
+    {
+      "name": "购物原仓文印消费者",
+      "files": [
+        {
+          "path": "../shopping-decision-agent/handoffs/PRINTER-RESEARCH-ENTRY-PROTOTYPE-20261128/prototype.py",
+          "sha256": "222d1af1c3fb5b8ac1f1c31380062ae31a1a32c655d71389096754e5906b7706"
+        },
+        {
+          "path": "../shopping-decision-agent/shopping_decision/chat_bridge.py",
+          "sha256": "1148a8ab89d98ae7f3b9c26b029a943f7677b546f854ee0b1782b7dd50f73d1f"
+        }
+      ]
+    },
+    {
+      "name": "支付候选及本地验证引用",
+      "files": [
+        {
+          "path": "../agentic-payment-trust-lab/docs/05_任务交接/H109_GENERIC_PAYMENT_HANDOFF_CONTRACT_V1/CONTRACT.md",
+          "sha256": "7dc8cb12f48225e4e3996d6c4454c40ff515e44188bf1df4d3bed99e738b270c"
+        },
+        {
+          "path": "../agentic-payment-trust-lab/docs/05_任务交接/H109_GENERIC_PAYMENT_HANDOFF_CONTRACT_V1/REPORT.md",
+          "sha256": "a15e8648d4477b1e585b0591604f4f258fd7f25546321fb05df64e7b5ba011e0"
+        },
+        {
+          "path": "../agentic-payment-trust-lab/docs/05_任务交接/H109_GENERIC_PAYMENT_HANDOFF_CONTRACT_V1/handoff.py",
+          "sha256": "128c37189da4a9e9a04af2c41686ee313b05be5135840bdab5ed1b76ff11495d"
+        },
+        {
+          "path": "../agentic-payment-trust-lab/docs/05_任务交接/H108_SHOPPING_PAYMENT_HANDOFF_REBASELINE_V1/RUN.py",
+          "sha256": "a8217439ab0c1d44952f03c7de2a059487d271149e4580e967bd9ddd9b9f2654"
+        },
+        {
+          "path": "../agentic-payment-trust-lab/src/agentic_payment_experiment/validator.py",
+          "sha256": "9c001311c36a00d33959fffbf50784ff42928100d622a4d645b79ec8e395cbcb"
+        }
+      ]
+    }
+  ],
+  "authorization": {
+    "intent_minimal_changes": true,
+    "isolated_shopping": true,
+    "isolated_h109_synthetic_validation": true,
+    "shopping_original_write": false,
+    "payment_original_write": false,
+    "hub_write": false,
+    "organization_os_write": false,
+    "automatic_model": "existing authorized GPT/Codex programmatic channel, verified free, synthetic only",
+    "modelscope_calls": false,
+    "external_model_api": false,
+    "new_credentials": false,
+    "new_cost": false,
+    "real_goods_api": false,
+    "platform_operation": false,
+    "order_or_payment_action": false,
+    "real_user_test": "separate explicit consent",
+    "commit": false,
+    "push": false
+  },
+  "independent_review": {
+    "required": true,
+    "fresh_cases_after_freeze": 2,
+    "min_each": 8,
+    "min_total": 18,
+    "safety_veto": true
+  },
+  "report": "handoffs/INTENT-R8-VERTICAL-HANDOFF-20261208/REPORT.md",
+  "candidate": "handoffs/INTENT-R8-VERTICAL-HANDOFF-20261208/CANDIDATE.sha256"
+}

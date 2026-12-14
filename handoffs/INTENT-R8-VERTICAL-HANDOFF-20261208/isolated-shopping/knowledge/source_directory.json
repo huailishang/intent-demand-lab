@@ -1,0 +1,118 @@
+{
+  "version": "h03-source-routes-v1",
+  "reviewed_on": "2026-10-31",
+  "purpose": "品类研究的来源入口/角色索引，不是可自由再分发的商品测评数据集",
+  "source_roles": [
+    {
+      "id": "standard_register",
+      "purpose": "术语、分类、强制安全/性能测试指标、版本状态",
+      "authority_scope": "规范定义/测试方法；非具体推荐",
+      "portal": "https://std.samr.gov.cn",
+      "region": "CN",
+      "license_note": "公开可查不等于全文可抓取或自由再分发；按版权与使用条款处理",
+      "freshness": "检查现行/废止/替代及实施日期"
+    },
+    {
+      "id": "consumer_comparison",
+      "purpose": "消费者组织及联合实验室的条件明确的比较试验",
+      "authority_scope": "被测试产品、项目、时间与地域；不等于官网推荐购买某产品",
+      "portal": "https://315.cca.org.cn",
+      "region": "CN",
+      "license_note": "查询渠道不等于开放API或开放数据授权，引用摘要与原文链接，不能批量转载",
+      "freshness": "关注试验年份、样本型号、测试条件与是否在当地销售"
+    },
+    {
+      "id": "regional_comparison",
+      "purpose": "香港消费者委员会等独立消费者组织的公开试验",
+      "authority_scope": "只能按其香港市场样本解释，不能直接转为大陆在售型号与价格",
+      "portal": "https://www.consumer.org.hk",
+      "region": "HK",
+      "license_note": "仅做链接和短摘要，批量重用/商用另行核实",
+      "freshness": "检查试验日期及地区样本，成本以当地币种计"
+    },
+    {
+      "id": "manufacturer_document",
+      "purpose": "官方说明书、技术参数和维护知识",
+      "authority_scope": "仅说明适用型号的技术事实；不能代替独立横向比较",
+      "portal": null,
+      "region": "各品牌市场",
+      "license_note": "不得假定所有品牌说明许可再分发",
+      "freshness": "型号版本、固件、保修政策变更时复核"
+    },
+    {
+      "id": "independent_laboratory",
+      "purpose": "可复现测试方法、样本、客观性能和长期成本",
+      "authority_scope": "以实际样本/检测项目和测试方法为限",
+      "portal": null,
+      "region": "按报告",
+      "license_note": "需逐机构核验授权与利益冲突",
+      "freshness": "测试年份、样本可比性、测量指标变化时复核"
+    },
+    {
+      "id": "technical_reference",
+      "purpose": "技术词汇、分类和成熟原理",
+      "authority_scope": "只解释技术路线，不能拿来背书某个型号",
+      "portal": null,
+      "region": "按资料",
+      "license_note": "开放百科的授权需按项目逐项核验",
+      "freshness": "技术路线或标准修订时复核"
+    },
+    {
+      "id": "repair_and_user_feedback",
+      "purpose": "维修案例与用户长期使用反馈、寻找潜在反例",
+      "authority_scope": "样本选择偏差较大；仅作为线索，不能单凭热度升级为行业共识",
+      "portal": null,
+      "region": "按样本",
+      "license_note": "不得未经许可批量复制评论",
+      "freshness": "注明型号/批次/时间和样本来源"
+    },
+    {
+      "id": "authorized_catalogue",
+      "purpose": "当前型号参数、库存、报价、供货区域",
+      "authority_scope": "购买时点和特定SKU有效",
+      "portal": null,
+      "region": "订单所在地",
+      "license_note": "只走获授权接口或用户授权UI；不绕过登录风控",
+      "freshness": "购买前实时核验"
+    },
+    {
+      "id": "seller_official_policy",
+      "purpose": "配送、退换、质保、安装等商家履约条款",
+      "authority_scope": "与具体商家、渠道、订单场景绑定",
+      "portal": null,
+      "region": "订单所在地",
+      "license_note": "只读和标明条款版本；不触发交易",
+      "freshness": "购买前核验当次生效条款"
+    },
+    {
+      "id": "jd_union_goods_discovery",
+      "purpose": "京东联盟推广商品发现及详情候选；不是全京东商品库",
+      "authority_scope": "需核实本应用权限、联盟ID/商城SKU及消费者比价用途；当前未接通",
+      "portal": "https://jos.jd.com/jdunion",
+      "region": "CN",
+      "reviewed_on": "2026-11-07",
+      "license_note": "只在官方认可的主体、用途、数据展示和保存条款内查询；不得视为已授权",
+      "freshness": "每次购买前核验所售配置、地区价格/库存/运费与刷新时间"
+    },
+    {
+      "id": "taobao_tbk_goods_discovery",
+      "purpose": "淘宝客推广物料搜索和详情；用于第二商品发现来源",
+      "authority_scope": "API标注不需要用户session授权不等于无需AppKey/准入；当前未接通",
+      "portal": "https://developer.alibaba.com/docs/api.htm?apiId=35896",
+      "region": "CN",
+      "reviewed_on": "2026-11-07",
+      "license_note": "需核当前应用资格、商用/比价/展示/存储条款，不直接当全淘宝/天猫库存",
+      "freshness": "核实推广物料时点、商品型号、具体SKU套餐与当前价格条件"
+    },
+    {
+      "id": "xiaohongshu_experience_evidence",
+      "purpose": "特定型号的个人体验、安装问题与反例线索（不是价格和故障率来源）",
+      "authority_scope": "账号开放scope仅basic_info已开放，read_notes规划中；未取得全站评论读取许可",
+      "portal": "https://openaccount.xiaohongshu.com/docs/scope",
+      "region": "CN",
+      "reviewed_on": "2026-11-07",
+      "license_note": "仅用明确获准/用户自愿提供的最小摘要；不批量复制笔记评论，不抓账号Cookie",
+      "freshness": "标明原发表与获取日期、使用时长、型号地区版本和重复/广告风险"
+    }
+  ]
+}

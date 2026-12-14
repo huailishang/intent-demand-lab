@@ -97,9 +97,10 @@ def load_entry():
     return mod.Entry
 
 class Dialogue:
-    def __init__(self, *, enable_shopping=False, synthetic_understander=None, bound_model_understander=None, chat_model_understander=None):
+    def __init__(self, *, enable_shopping=False, synthetic_understander=None, bound_model_understander=None, chat_model_understander=None, session_factory=SelectionSession, entry_factory=None):
         self.enable_shopping=enable_shopping
-        self.session=SelectionSession(TaskContext(uuid4().hex,1,""))
+        self.session=session_factory(TaskContext(uuid4().hex,1,""))
+        self.entry_factory=entry_factory
         self.entry=None
         self.statement=""
         self.domain=None
@@ -133,9 +134,65 @@ class Dialogue:
         self.retired_preferences=[]
         self.pending_action=None
         self.action_history=[]
+        self.research_feedback=None
+        self.feedback_unavailable=False
+        restored=self.session.current_event()
+        if restored and restored.get("route")=="shopping_research" and self.entry_factory is not None:
+            draft=restored["draft"]
+            self.domain="document"
+            self.statement="恢复的已确认研究任务"
+            self.need=draft.get("selected_need")
+            self.priority=draft.get("priority")
+            meta=self.session.restored_metadata()
+            self.sources=meta.get("sources",{})
+            self.unknown=meta.get("unknown",{})
+            self.research_declined=meta.get("research_declined",False)
+            self.turn_number=meta.get("turn",0)
+            self.route="shopping_research"
+            self.selected=draft.get("selected_direction","device")
+            self.next_step="恢复当前研究状态并等待本人确认。"
+            self.entry=self.entry_factory(self.session)
+    def _sync_feedback(self):
+        if self.entry is None or not hasattr(self.entry,"pending_feedback"):
+            return
+        if self.route not in ("shopping_research","verify_conditions") or self.selected!="device":
+            return
+        try:
+            report=self.entry.pending_feedback(self.session.current_event())
+            self.feedback_unavailable=False
+            if report:
+                self.research_feedback=report
+                self.route="verify_conditions"
+                self.next_step="购物研究已暂停，等待本人决定。"
+            elif not self.entry.view().get("active"):
+                self.research_feedback=None
+                self.feedback_unavailable=True
+                self.route="verify_conditions"
+                self.next_step="当前研究状态不可核实，已暂停。"
+            else:
+                self.research_feedback=None
+        except Exception:
+            self.research_feedback=None
+            self.feedback_unavailable=True
+            self.route="verify_conditions"
+            self.next_step="当前研究状态不可核实，已暂停。"
+    def _assert_current(self):
+        if hasattr(self.session,"assert_current"):self.session.assert_current()
+    def _save_intent_metadata(self):
+        if hasattr(self.session,"set_intent_metadata"):
+            self.session.set_intent_metadata(sources=self.sources,unknown=self.unknown,
+                priority=self.priority,research_declined=self.research_declined,turn=self.turn_number)
+    def _ensure_feedback_resolved(self):
+        self._assert_current()
+        self._sync_feedback()
+        if self.research_feedback or self.feedback_unavailable:
+            raise ValueError("购物研究回传尚未处理；请先保持原要求、调整要求或撤回。")
     def invalidate(self):
-        self.pending_action=None
+        self._assert_current()
+        self._save_intent_metadata()
         self.session.withdraw()
+        self.pending_action=None
+        self.research_feedback=None;self.feedback_unavailable=False
         self.comparison=None;self.route=None;self.selected=None;self.next_step=None
         if self.entry is not None:self.entry.view()
     def _action_options(self):
@@ -164,6 +221,7 @@ class Dialogue:
         self.action_history.append({"event":"proposed","candidate":self.pending_action.copy()})
         return self.show()
     def confirm_action(self):
+        self._ensure_feedback_resolved()
         a=self.pending_action
         if not a:raise ValueError("没有待确认的操作。")
         self.pending_action=None
@@ -189,6 +247,7 @@ class Dialogue:
             self.unknown["unparsed"]="；".join(q for item in self.unresolved_inputs.values() for q in item["quotes"])
         else:self.unknown.pop("unparsed",None)
     def say(self,text,*,retry_key=None):
+        self._ensure_feedback_resolved()
         if not isinstance(text,str) or not text.strip() or len(text)>2000:
             raise ValueError("请用不超过2000字的原话描述。")
         text=text.strip()
@@ -272,39 +331,52 @@ class Dialogue:
             self.pending=tuple({**{p.field:p for p in self.pending},**{p.field:p for p in fresh}}.values())
         return self.show()
     def confirm(self):
+        self._ensure_feedback_resolved()
         if self.pending_action is not None:return self.confirm_action()
         if not self.pending:raise ValueError("没有待确认候选。")
         changes={}
+        priority=self.priority;declined=self.research_declined
+        sources=self.sources.copy();unknown=self.unknown.copy()
+        retired=self.retired_preferences.copy();corrections=self.corrections
         for p in self.pending:
-            old=self.priority if p.field=="priority" else (self.research_declined if p.field=="research_declined" else getattr(self.session.context,p.field))
-            if old is not None and old!=p.value:self.corrections+=1
-            if p.field=="priority":self.priority=p.value
-            elif p.field=="research_declined":self.research_declined=p.value is not False
+            old=priority if p.field=="priority" else (declined if p.field=="research_declined" else getattr(self.session.context,p.field))
+            if old is not None and old!=p.value:corrections+=1
+            if p.field=="priority":priority=p.value
+            elif p.field=="research_declined":declined=p.value is not False
             else:changes[p.field]=p.value
             if p.status=="candidate":
-                self.sources[p.field]={"quote":p.quote,"source":"本人明确确认","turn":self.turn_number}
-                self.unknown.pop(p.field,None)
+                sources[p.field]={"quote":p.quote,"source":"本人明确确认","turn":self.turn_number}
+                unknown.pop(p.field,None)
             else:
-                self.sources.pop(p.field,None);self.unknown[p.field]=p.quote
-        if self.research_declined and self.priority=="research_home_workflow":
-            self.retired_preferences.append({"priority":self.priority,"source":self.sources.pop("priority",None),
-                                             "reason":"research_declined","turn":self.turn_number})
-            self.priority=None
+                sources.pop(p.field,None);unknown[p.field]=p.quote
+        if declined and priority=="research_home_workflow":
+            retired.append({"priority":priority,"source":sources.pop("priority",None),
+                            "reason":"research_declined","turn":self.turn_number})
+            priority=None
+        if hasattr(self.session,"set_intent_metadata"):
+            self.session.set_intent_metadata(sources=sources,unknown=unknown,priority=priority,
+                research_declined=declined,turn=self.turn_number)
         self.session.revise(replace(self.session.context,revision=self.session.context.revision+1,statement=self.statement,**changes))
+        self.priority=priority;self.research_declined=declined
+        self.sources=sources;self.unknown=unknown
+        self.retired_preferences=retired;self.corrections=corrections
         self.pending=()
         if self.need not in {n.key for n in propose_needs(self.session.context)}:self.need=None
         return self.show()
     def cancel(self):
-        self.pending=();self.invalidate();return self.show()
+        self._assert_current();self.invalidate();self.pending=();return self.show()
     def keep_confirmed(self):
+        self._ensure_feedback_resolved()
         # Explicit abandonment of an unparsed correction; not inferred by the parser.
         self.unknown.pop("unparsed",None);self.unresolved_inputs.clear();self.last_failed_input=None;self.invalidate();return self.show()
     def set_need(self,key):
+        self._ensure_feedback_resolved()
         if self.domain!="document" or self.pending or "unparsed" in self.unknown:raise ValueError("先核对当前需求及未理解的修订。")
         if key is not None and key not in rank_needs(self.session.context):raise ValueError("不是当前候选需求。")
         self.invalidate();self.need=key
         return self.show()
     def set_priority(self,key):
+        self._ensure_feedback_resolved()
         if self.domain!="document" or self.pending or "unparsed" in self.unknown:raise ValueError("先核对当前需求及未理解的修订。")
         if key is not None and key not in PRIORITIES:raise ValueError("不是当前优先项。")
         if key=="research_home_workflow" and self.research_declined:raise ValueError("本人已拒绝设备研究；先明确更正该限制。")
@@ -333,7 +405,24 @@ class Dialogue:
         if self.question_field:return ["请确认："+LABELS[self.question_field]+"吗？（影响候选解法或需求是否成立）"]
         return []
     def show(self):
+        try:self._assert_current()
+        except ValueError:
+            return {"domain":self.domain,"route":"deferred","next_step":"旧窗口已失效，请退出并重新打开。",
+                    "stale_session":True,"facts":{},"directions":[],"questions":["当前任务已由其他窗口更新。"],
+                    "shopping":{"active":False},"pending_action":None}
+        self._sync_feedback()
         v=self._show()
+        if self.research_feedback:
+            v["research_feedback"]=self.research_feedback.copy()
+            v["questions"]=[self.research_feedback["question"]]
+            v["directions"]=[];v["first"]=[]
+            v["explanation"]="购物研究已暂停。原有硬约束保持不变，等待本人决定下一步。"
+            if v.get("research_preview"):v["research_preview"]["enabled"]=False
+        elif self.feedback_unavailable:
+            v["feedback_unavailable"]=True
+            v["questions"]=["当前研究状态暂不可核实，已安全暂停。请刷新或撤回。"]
+            v["directions"]=[];v["first"]=[]
+            if v.get("research_preview"):v["research_preview"]["enabled"]=False
         v["pending_action"]=self.pending_action.copy() if self.pending_action else None
         if self.pending_action:
             v["questions"]=[]
@@ -366,6 +455,7 @@ class Dialogue:
         if self.need is None and len(needs)==1:self.need=needs[0].key
         self.question_field=None
         if not self.pending and not self.route and self.need and self.comparison is None:
+            self._save_intent_metadata()
             self.comparison=self.session.compare(self.need,self.priority)
         comp=self.comparison
         questions=self._clarify(ctx,needs,comp) if not self.pending and not self.route else []
@@ -390,6 +480,7 @@ class Dialogue:
                 "route":self.route,"next_step":self.next_step,
                 "shopping":self.entry.view() if self.entry is not None else None,"demo_notice":self.demo_notice}
     def choose(self,key):
+        if key!="defer":self._ensure_feedback_resolved()
         if key=="defer":
             self.pending=();self.invalidate();self.route="deferred";self.next_step="保留当前确认的事实；没有购物授权。";return self.show()
         if self.pending or self.pending_action or self.domain!="document" or "unparsed" in self.unknown:raise ValueError("先核对候选事实和未理解的修改。")
@@ -399,11 +490,15 @@ class Dialogue:
         if self.route and self.selected==key:return self.show()
         if self.route:
             # Explicit same-fact re-selection creates a new generation.
+            self._save_intent_metadata()
             self.comparison=self.session.compare(self.need,self.priority)
+        if hasattr(self.session,"set_provenance"):
+            self.session.set_provenance(self.sources,self.unknown)
+        self._save_intent_metadata()
         decision=self.session.select(self.comparison,key)
         self.route=decision.route;self.selected=key;self.next_step=decision.next_step
         if decision.shopping_handoff is not None:
-            if self.entry is None:self.entry=load_entry()(self.session)
+            if self.entry is None:self.entry=(self.entry_factory or load_entry())(self.session)
             self.entry.receive(self.session.current_event())
         elif self.entry is not None:self.entry.view()
         return self.show()
@@ -413,8 +508,31 @@ class Dialogue:
         return {"binding":v["binding"],"research_id":v["research_id"],"result_id":uuid4().hex,
                 "synthetic_research":"合成演示结果：仅验证当前研究绑定，不是真实商品证据。"}
     def turn(self,text):
+        self._assert_current()
         self.turn_number+=1;self.demo_notice=None
         text=text.strip()
+        self._sync_feedback()
+        if text=="刷新":return self.show()
+        if self.feedback_unavailable and not self.research_feedback:
+            if text in ("好的","明白了","谢谢","刷新"):return self.show()
+            if text in ("撤回","暂缓","都不要"):
+                self.invalidate();self.pending=();self.question_field=None
+                self.route="deferred";self.next_step="研究状态不可核实，已停止当前研究。"
+                return self.show()
+            raise ValueError("研究状态不可核实，不能继续或调整；请刷新或撤回。")
+        if self.research_feedback:
+            if text in ("好的","明白了","谢谢"):return self.show()
+            if text in ("保持原要求","调整要求","撤回","暂缓","都不要"):
+                self.invalidate()
+                self.pending=()
+                self.question_field=None
+                self.route="deferred"
+                self.next_step={"保持原要求":"原有要求保持不变，购物研究已停止。",
+                                "调整要求":"购物研究已停止，请说明需要调整的条件；新条件须重新确认。",
+                                "撤回":"已撤回当前购物研究，旧请求和迟到结果均失效。",
+                                "暂缓":"已暂缓当前研究。","都不要":"已停止当前研究。"}.get(text,"已撤回当前购物研究。")
+                return self.show()
+            raise ValueError("购物研究已暂停。请先选择保持原要求、调整要求或撤回。")
         if text=="确认":return self.confirm()
         if self.pending_action and text not in ("你好","谢谢","好的","明白了"):
             self.pending_action=None
@@ -444,13 +562,19 @@ class Dialogue:
                 if any(x is not None for x in (self.chat_model_understander,self.bound_model_understander,self.synthetic_understander)):
                     return self.say(text)
                 raise ValueError("没有识别出这个选项。请从当前展示的方向或需求中选择，或补充说明。")
+        if text in ("研究无合格结果","研究约束冲突"):
+            if self.entry is None or not hasattr(self.entry,"feedback"):raise ValueError("无现行研究回传入口")
+            current=self.entry.view()
+            report=self.entry.feedback("NO_QUALIFIED_CANDIDATE" if text=="研究无合格结果" else "HARD_CONSTRAINT_CONFLICT",binding=current["binding"])
+            return self.show()
         if text=="暂存演示结果":
             self.saved_result=self._demo_result();self.demo_notice="已暂存合成结果，尚未送达。";return self.show()
         if text in ("演示结果","送达旧演示结果"):
             if self.entry is None:raise ValueError("尚无购物研究授权")
             r=self._demo_result() if text=="演示结果" else self.saved_result
             if r is None:raise ValueError("没有暂存演示结果。")
-            self.demo_notice=self.entry.receive_result(r);return self.show()
+            receipt=self.entry.receive_result(r)
+            self.demo_notice=("已受理合成研究结果，回执："+receipt["receipt_id"] if isinstance(receipt,dict) else receipt);return self.show()
         for prefix,field in (("购物答复 ",None),("换品类 ","category"),("更正用途 ","usage"),("更正预算 ","budget_max_cny")):
             if text.startswith(prefix):
                 if self.entry is None:raise ValueError("尚无购物研究授权")

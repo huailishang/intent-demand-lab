@@ -1,0 +1,136 @@
+# Fresh local fixture profile only; no real provider/account, no model retries.
+- id: deepseek-account
+  disabled: true
+- id: authorization
+  disabled: true
+- id: llm-deepseek
+  disabled: true
+- id: llm-deepseek-account
+  disabled: true
+- id: deepseek-llm-api-extensions
+  disabled: true
+- id: session-title-llm
+  disabled: true
+- id: llm-retry
+  disabled: true
+- id: agent-default-model
+  config:
+    provider: modelscope
+    model: Qwen/Qwen3.8-Flash-Next
+    reasoningEffort: off
+- id: llm-pi-ai
+  config:
+    providers:
+      modelscope:
+        api: openai-completions
+        baseURL: https://api-inference.modelscope.cn/v1
+        apiKeyEnv: MODELSCOPE_API_KEY
+        models:
+        - id: Qwen/Qwen3.8-Flash-Next
+          contextWindow: 1048576
+          maxTokens: 4096
+          reasoningEfforts:
+            off: null
+            low: low
+          compat:
+            thinkingFormat: qwen
+            supportsDeveloperRole: false
+          input:
+          - text
+        transport: sse
+        timeoutMs: 90000
+        cacheRetention: none
+        retryPolicy:
+          mode: normal
+          maxRetries: 0
+- id: credentials
+  config:
+    path: C:/Users/HuailiShang/.dsh/.credentials.yaml
+    watch: false
+- insert:
+    - {"id":"intent-semantic-pilot-preset","name":"@deepseek-ai/dsh-agent-preset","config":{"id":"intent-semantic-pilot","name":"Intent semantic pilot","description":"Synthetic document intent candidate only","plugins":[{"id":"persona","name":"@deepseek-ai/dsh-persona","config":{"prefix":"你只负责从合成家庭文印对话提取待本人确认的语义候选，不作决定。\n输入是 JSON。只输出一个 JSON 对象，不写 Markdown，原样回显 task_id、revision、turn。\nunits 是按原文顺序排列的语义项，每项包含 quote（原文连续片段，逐字不改）、status、candidates。\nstatus 只能为 understood、uncertain、unresolved、non_decision。候选只含 field、value。\n覆盖当前 text 中全部非分隔符内容，遗漏或不能确定的语义必须另列 unresolved，不猜测或忽略。\n字段：delivery_required（本次交电子文件）、household_scanning_recurs（持续处理纸件）、\nphone_available、phone_capture_accepted、papers_must_stay_home、existing_scanner_available、\nexisting_scanner_accepted、store_service_confirmed、research_declined 均是布尔或 null；\nbatch、deadline、budget 为原文片段或 null；priority 为 avoid_device_purchase、\ntry_this_batch、research_home_workflow、budget 或 null。明确事实/否定才给值；\n推断、未知、不确定给 null；同一句多项修订分别列出，不能用旧事实填空。\nunresolved 或 non_decision 的 candidates 必须为空。不要输出选择、确认、派工或购物授权。\nR6 推荐增加 intent 对象：domain 为 document（纸件数字化）/other/unknown；\ngoal_quote 为当前原话目标的连续片段（没有则 null）；\nneeds 为明确需求候选列表，每项仅 key（delivery/recurring）与 quote；\nclarify 为建议核实的字段名列表（最多2项），程序独立决定是否必要。\n先理解目标与领域，不依赖扫描关键词；其他领域或未知不套用文印字段。\n同一片段可含多个字段；同字段重复一致可合并，冲突待核；片段按原话顺序排列。\n不得代替用户确认、选择或授权。\n\n若整句仅表达动作（选择/改选解法、需求、优先项、撤回），不要把它当事实；\n返回 task_id/revision/turn/units=[]/action，action 仅包含 kind（choose/need/priority/defer）、\nkey（从请求 action_options[kind] 中选择，歧义时不要猜）、quote（完整原话）、binding（原样回显 action_binding）。\nchoose: phone=手机，store=门店，existing_scanner=已有扫描设备，device=研究设备；need: delivery=本次交付，recurring=长期处理，null=并列；priority 按请求现有候选；defer 的 key=null。\n有事实修订或混合歧义时走语义候选协议，不能同时输出动作。模型动作只是待本人确认的候选。\n\n【逐轮证据约束，优先遵守】只把当前输入 JSON 的 text 当作本轮原文证据。facts、sources、goal、question 是上下文，不是本轮引文。每个 quote（含 goal_quote 和 needs.quote）都必须是当前 text 的连续原文；不要复制历史 goal 或 sources。只是在回答澄清或纠正条件时，intent.goal_quote 必须为 null、intent.needs 必须为 []，除非当前 text 明确提出新目标或新需求。例：当前 text 为“可以，对方认可手机拍出来的文件。”且 question 为 phone_capture_accepted，应提取 phone_capture_accepted=true，intent 使用 domain=document, goal_quote=null, needs=[], clarify=[]。原目标由业务程序保持，不需要再次输出。动作候选必须严格使用当前 action_options、action_binding，units=[]。\n\n【输出对象严格二选一】事实/澄清/修订：顶层只能有 task_id,revision,turn,units,intent 五个键。绝对不要出现 action 键（即使 null 也不允许）；units 至少一项。intent 包含 domain,goal_quote,needs,clarify 四个键。纯动作：顶层只能有 task_id,revision,turn,units,action 五个键，units=[]，绝对不要出现 intent 键（即使 null 也不允许）。action 包含 kind,key,quote,binding，引用本轮 action_binding 原样，quote 等于完整 text。纯事实回答不输出动作，纯动作不输出事实。发送前自查顶层键集合及全部引用来源；直接输出 JSON，不输出代码围栏或说明。\n\n【需求与优先项证据】needs 可为空，已有事实和旧目标不重复生成需求。只有当本轮 units 里 delivery_required=true 才能列 delivery，只有 household_scanning_recurs=true 才能列 recurring；false 或 null 绝不能列对应需求。优先项只有用户明确表达优先取舍才提取，不能由一次性、已有手机等事实推断。若本轮仅澄清、纠正或补充条件，默认 intent.goal_quote=null, needs=[]；本轮未明确的新需求不生成。\n"}}]}}
+# Candidate scope reduction only; no host activation or OS isolation claim.
+- id: api-remotes
+  disabled: true
+- id: plugin-manager
+  disabled: true
+- id: hmr
+  disabled: true
+- id: plugin-package-inventory-deepseek
+  disabled: true
+- id: config-editor
+  disabled: true
+- id: settings-controller
+  disabled: true
+- id: mcp-manager
+  disabled: true
+- id: mcp-resources
+  disabled: true
+- id: subagent
+  disabled: true
+- id: agent-team
+  disabled: true
+- id: tool-agent-team
+  disabled: true
+- id: subagent-spawn-in-process
+  disabled: true
+- id: subagent-fork-in-process
+  disabled: true
+- id: subagent-model-selection-settings
+  disabled: true
+- id: ptc-runtime
+  disabled: true
+- id: web
+  disabled: true
+- id: web-search-deepseek
+  disabled: true
+- id: web-deepseek-api
+  disabled: true
+- id: web-fetch-http
+  disabled: true
+- id: otel
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+- id: desktop-product-telemetry
+  disabled: true
+- id: product-analytics
+  disabled: true
+- id: session-log-deepseek
+  disabled: true
+- id: message-feedback
+  disabled: true
+- id: jobs
+  disabled: true
+- id: schedule
+  disabled: true
+- id: job-controller
+  disabled: true
+- id: terminal-controller
+  disabled: true
+- id: workspace-files
+  disabled: true
+- id: workspace-controller
+  disabled: true
+- id: cordis-inspect-providers
+  disabled: true
+- id: office-kit
+  disabled: true
+- id: skill-office
+  disabled: true
+- id: workspace-dependencies
+  disabled: true
+- id: preset-standard
+  disabled: true
+- id: preset-ptc
+  disabled: true
+- id: preset-minimal
+  disabled: true
+- id: preset-cordis
+  disabled: true
+- id: agent-preset-registry
+  config:
+    default: intent-semantic-pilot
+
+- id: tool-working-directory
+  disabled: true

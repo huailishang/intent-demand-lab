@@ -1,0 +1,34 @@
+{
+  "status": "LOCAL_SEAM_PASS_NATIVE_HOST_BLOCKED",
+  "files": {
+    "REPORT.md": "c667a7614f5f6047db0c44f376039e83983da7f480a1fb54f171b27e4fbd4178",
+    "SCOPE.md": "b40cfd483f18db2e7130fb494e06121acef9454104a7148aa253de1b822c864a",
+    "action-boundary-final.log": "391acf411eb0ad815bfc0d627e5d4c92381385936d68119acca4022b3984f2b7",
+    "native-contract-final.log": "a2c6c99193ef0384f6bc0f03a172488959a74ea3a504fc58f17fabb8b642a802",
+    "native-contract-test.log": "77aab67f0964c80a1b3a4a1afc1ec64105727091883f1992addb5b4348823d55",
+    "native-session.mjs": "022413f48e2eb33dc828ab3f564a1a2c83374070d8c7f5c0dc91ebdd2a931f05",
+    "pilot-final.log": "41542f541617c6c69dcb8c9a4bec027e5c1f741480a3c746411ede7d172d956a",
+    "pilot.py": "bee1b9f6fa33f3bb14f4261b5147c86dc46edb95d48ced5e22edf2e700c1719d",
+    "preset-candidate.yml": "ebbb4984f57c3d03025cccb5b10304672a05fa3f1d10f958adcb6675c3340ccc",
+    "preset-generated.json": "32abf2f880bfed6786e14d2e8616c958674bedf17afbd894a693c847a61d17aa",
+    "regression-final.log": "aa844a7c2be3909fa91dac641435b8e036b1d0ac61ed48158cbaf61179988c78",
+    "test_native_session.mjs": "394b387941932fe53b07b82e2cf4ca3e059ce3c7e36cd6927a85489d559c269a",
+    "test_pilot.py": "586182a29a94870445a453410e70941e2a64b93edc1f286c462e2d80024fed49"
+  },
+  "core_protection": {
+    "service.py": "7e6d178f358a00525317a3210cd34423a2c601a07821d8b1208083057afa540f",
+    "dialogue.py": "1b45df84a50622089111159ffb30f3ba72633195fb129b57bec8270cb97c1bb4",
+    "model_bridge.py": "18360bae35a337a30b87aeacb1a2d016b70d580a8a59f9af2e9c7cba33c65742",
+    "vertical.py": "4f29c9df51ca0b865194b2d9ce701c0c1fce9f97f17354fbe7b82311abc8121a"
+  },
+  "R9_protected": 33,
+  "results": {
+    "python_pilot": "10/10",
+    "node_fake_controller": "10/10",
+    "base": "15/15",
+    "action_boundary": "5/5"
+  },
+  "actual_dsh_calls": 0,
+  "external_model_calls": 0,
+  "external_business_actions": 0
+}
